@@ -1,0 +1,128 @@
+name: deploy-knowledge-base
+
+# Builds the site from this repository's bundle and deploys it to GitHub Pages. It runs when someone starts it
+# (workflow_dispatch), including a workflow that dispatches it. Set Pages to "GitHub Actions" as the source first.
+# The workflow is written for this folder as the root of its own repository, which is how the example is meant to
+# be published. Nothing here has run on GitHub yet.
+#
+# Three jobs, so no job both holds a secret and runs repository code:
+#   fetch-raw  holds the Kaggle key, runs no repository code, and downloads the private raw dataset (only when a
+#              dataset is named in the run's input). It uploads the files as an artifact.
+#   build      runs repository code with no secret. It reads the artifact, if there is one, and builds the site and
+#              its quote shards (tools/kb/quote_index.py). Raw transcripts are never published.
+#   deploy     holds the Pages write grant and runs no repository code.
+
+on:
+  workflow_dispatch:
+    inputs:
+      raw_dataset:
+        description: "Kaggle dataset owner/name of the raw transcripts, for the quote shards. Empty: the site is built without them."
+        required: false
+        default: ""
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  fetch-raw:
+    name: Fetch the raw transcripts
+    if: ${{ inputs.raw_dataset != '' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Install the Kaggle CLI in a venv, with no secret in the step
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/kaggle-cli"
+          "$RUNNER_TEMP/kaggle-cli/bin/pip" install --quiet kaggle==2.2.4 six==1.17.0
+
+      - name: Download the raw dataset into raw-dl
+        env:
+          RAW_DATASET: ${{ inputs.raw_dataset }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$RAW_DATASET" =~ ^[A-Za-z0-9_-]{1,64}/[a-z0-9][a-z0-9-]{0,80}$ ]]; then
+            echo "deploy: refused: raw_dataset is not owner/name" >&2
+            exit 1
+          fi
+          "$RUNNER_TEMP/kaggle-cli/bin/kaggle" datasets download "$RAW_DATASET" -p raw-dl --unzip
+          # The files are data from outside the repository: regular files and folders only, and a size cap.
+          if find raw-dl \( -type l -o -type p -o -type s -o -type b -o -type c \) -print -quit | grep -q .; then
+            echo "deploy: refused: the dataset holds a link or a special file" >&2
+            exit 1
+          fi
+          size=$(du -sb raw-dl | cut -f1)
+          if [ "$size" -gt 524288000 ]; then
+            echo "deploy: refused: the dataset is larger than 500 MB" >&2
+            exit 1
+          fi
+
+      - name: Upload the raw transcripts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: raw-dataset
+          path: raw-dl
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    needs: fetch-raw
+    # Runs when the raw dataset was fetched, and also when none was asked for. It does not run if the fetch failed.
+    if: ${{ always() && needs.fetch-raw.result != 'failure' && needs.fetch-raw.result != 'cancelled' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read the Pages URL
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Download the raw transcripts, if they were fetched
+        if: ${{ needs.fetch-raw.result == 'success' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: raw-dataset
+          path: raw-dl
+
+      - name: Check the bundle and build the site
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          set -euo pipefail
+          python3 check_kb.py bundle
+          python3 build_site.py --bundle bundle --out site --base-url "$BASE_URL"
+          if [ -d raw-dl ]; then
+            python3 tools/kb/quote_index.py --raw raw-dl --site site
+          fi
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

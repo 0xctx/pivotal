@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "workers": {
+    "claude": {
+      "npm": "@anthropic-ai/claude-code-linux-x64",
+      "version": "2.1.312",
+      "bin": "node_modules/@anthropic-ai/claude-code-linux-x64/claude",
+      "platform": "linux-x64"
+    },
+    "pi": {
+      "npm": "@earendil-works/pi-coding-agent",
+      "version": "1.1.0",
+      "bin": "node_modules/.bin/pi",
+      "node_min": "22.19.0",
+      "lock": "pi"
+    },
+    "omp": {
+      "url": "https://github.com/can1357/oh-my-pi/releases/download/v18.20.0/omp-linux-x64",
+      "version": "18.20.0",
+      "bin": "omp",
+      "platform": "linux-x64",
+      "sha256": "c8694be8c6e6a1f45e3636dd8a8e9eaa78878ad629a89000b403ec5e456d3f89"
+    }
+  },
+  "unavailable": {
+    "codex": "no pin: run the agent-install-probe workflow with agent codex, then paste its pin under workers and delete this line (docs/engines.md)",
+    "grok": "no pin: run the agent-install-probe workflow with agent grok, then paste its pin under workers and delete this line (docs/engines.md)",
+    "phi": "no pin: run the agent-install-probe workflow with agent phi, then paste its pin under workers and delete this line (docs/engines.md)",
+    "pi-go": "no pin: run the agent-install-probe workflow with agent pi-go, then paste its pin under workers and delete this line (docs/engines.md)"
+  },
+  "declared": {
+    "codex": {
+      "source": "UNVERIFIED",
+      "asset": null,
+      "archive": null,
+      "member": null,
+      "note": "the official release repository is not in the agent-bench notes (.sysop/fable/13-next-week-summary.md); the owner sets source and asset before the probe can run"
+    },
+    "grok": {
+      "source": "UNVERIFIED",
+      "asset": null,
+      "archive": null,
+      "member": null,
+      "note": "the official release repository is not in the agent-bench notes (.sysop/fable/13-next-week-summary.md); the owner sets source and asset before the probe can run"
+    },
+    "phi": {
+      "source": "pulseaiclub/phi",
+      "asset": null,
+      "archive": "tar.gz",
+      "member": null,
+      "note": "named in .sysop/fable/13-next-week-summary.md (2026-11-14: a Go CLI with release tarballs and checksums, read from the repo then, not re-read here). The asset name is UNVERIFIED: until asset is set, the probe lists the release's assets and runs nothing."
+    },
+    "pi-go": {
+      "source": "dimetron/pi-go",
+      "asset": null,
+      "archive": "tar.gz",
+      "member": null,
+      "note": "named in the same notes (2026-11-14: release tarballs, checksums and an SBOM, read from the repo then, not re-read here). The asset name is UNVERIFIED; the probe lists the assets until it is set."
+    }
+  }
+}

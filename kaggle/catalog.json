@@ -1,0 +1,532 @@
+{
+  "schema": 1,
+  "note": "Kaggle serve candidates for T0. status 'unmeasured' means nothing was run and every number is null. status 'partial' means a real sysop serve session was timed (time_to_healthy_s, measured_on) but tok_s is null: spikes/kaggle_probe.py was not run (no key could be had without reading a credential file), so the speed is kept in tok_s_sysop with its provenance (sysop's models.json, dated 2026-10-06 in tok_s_measured_on). measured_on dates time_to_healthy_s only (2026-11-01). 'measured' needs every field. Do not fill a field from a guess. 'serve' holds the llama-server configuration the endpoint serves (slots, per-slot ctx, flags). The time_to_healthy_s figures were measured with sysop's 2 slots of 32768 config (SERVE_SLOTS 2, SERVE_CTX 32768) for all three models: the 35B is served with that config, and the 27B and gemma are served at 2 slots of 16384, a conservative pick with no run of its own. The tok_s_sysop figures were measured with sysop's 8 slots of 4096 throughput benchmark config, not with 'serve'. Each serve.source says which is which. Shapes: the list a candidate sits in is its shape. single_model_both_t4 is split (one model across both T4s), single_model_one_t4 is single (one model on one T4), two_small_models is duo (two models, one per T4, each with a role build or review). An entry's \"shape\" says the same and must agree (kaggle/render.py shape_problems). Only split renders today; a duo's models must have two vendors (kaggle/render.py duo_problems).",
+  "hardware": {
+    "gpus": "2x T4 (16 GB each)",
+    "source": "docs/engines.md Kaggle section; plan \u00a74.3"
+  },
+  "single_model_both_t4": [
+    {
+      "candidate": "A",
+      "shape": "split",
+      "family": "MoE, 35B total / 3B active",
+      "status": "partial",
+      "vendor": "alibaba",
+      "vendor_source": "plan \u00a74.1: kaggle/qwen... maps to alibaba",
+      "model": "unsloth/Qwen3.6-35B-A3B-GGUF/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+      "quant": "UD-Q4_K_M (from the file name)",
+      "context": null,
+      "vram_gb": null,
+      "tok_s": null,
+      "tok_s_sysop": 111.1,
+      "tok_s_source": "sysop reference scripts/kaggle/models.json tok_s (111.1), whose own source line reads 'sysop batch 2026-10-06: 2x T4, 8 parallel, 48x256 tokens of code, llama.cpp CUDA q8_0 KV'; measured by sysop on 2026-10-06, not by spikes/kaggle_probe.py and not re-measured on 2026-11-01",
+      "tok_s_measured_on": "2026-10-06",
+      "sysop_model_id": "qwen3.6-35b-a3b",
+      "time_to_healthy_s": 221,
+      "time_to_healthy_source": "ready_s printed by sysop serve up, measured by sysop serve (sysop.py serve up/list) on 2026-11-01, not by spikes/kaggle_probe.py",
+      "measured_on": "2026-11-01",
+      "notes": "context and VRAM not reported by sysop serve; left null. The plan's free-kaggle id qwen3.6-35b-a3b is served by sysop under this id.",
+      "serve": {
+        "slots": 2,
+        "ctx": 32768,
+        "flags": [
+          "-ngl",
+          "99",
+          "--split-mode",
+          "layer",
+          "--flash-attn",
+          "on",
+          "-ctk",
+          "q8_0",
+          "-ctv",
+          "q8_0"
+        ],
+        "source": "sysop reference scripts/kaggle/models.json entry qwen3.6-35b-a3b (flags unchanged from that entry: -ngl 99 --split-mode layer --flash-attn on -ctk q8_0 -ctv q8_0). time_to_healthy_s (221 s, 2026-11-01) was measured by sysop serve with this same config (SERVE_SLOTS 2, SERVE_CTX 32768): 2 x 32768 is the context sysop's agent jobs ran on this model with the same flags, so it is the measured agent context, not a guess. tok_s_sysop (111.1, 2026-10-06) was measured with the 8 slots of 4096 throughput benchmark config, which refuses any request over 4096 tokens (exceed_context_size_error); pi's own system prompt was measured at about 1600 tokens live on 2026-11-11, from pi's own request, and leaves no room for the task under 4096. So the tok/s of the served config is UNMEASURED in this repo. llama-server gets --parallel 2 and -c 65536, as in the reference scripts/kaggle/common.py."
+      }
+    },
+    {
+      "candidate": "B",
+      "shape": "split",
+      "family": "dense, 27B",
+      "status": "partial",
+      "vendor": "alibaba",
+      "vendor_source": "plan \u00a74.1: kaggle/qwen... maps to alibaba",
+      "model": "unsloth/Qwen3.8-27B-GGUF/Qwen3.8-27B-UD-Q4_K_M.gguf",
+      "quant": "UD-Q4_K_M (from the file name)",
+      "context": null,
+      "vram_gb": null,
+      "tok_s": null,
+      "tok_s_sysop": 26.5,
+      "tok_s_source": "sysop reference scripts/kaggle/models.json tok_s (26.5), whose own source line reads 'sysop batch 2026-10-06: 2x T4, 8 parallel, 48x256 tokens of code, llama.cpp CUDA q8_0 KV (dense: slower, strongest)'; measured by sysop on 2026-10-06, not by spikes/kaggle_probe.py and not re-measured on 2026-11-01",
+      "tok_s_measured_on": "2026-10-06",
+      "sysop_model_id": "qwen3.8-27b",
+      "time_to_healthy_s": 169,
+      "time_to_healthy_source": "ready_s printed by sysop serve up, measured by sysop serve (sysop.py serve up/list) on 2026-11-01, not by spikes/kaggle_probe.py",
+      "measured_on": "2026-11-01",
+      "notes": "context and VRAM not reported by sysop serve; left null.",
+      "serve": {
+        "slots": 2,
+        "ctx": 16384,
+        "flags": [
+          "-ngl",
+          "99",
+          "--split-mode",
+          "layer",
+          "--flash-attn",
+          "on",
+          "-ctk",
+          "q8_0",
+          "-ctv",
+          "q8_0"
+        ],
+        "source": "sysop reference scripts/kaggle/models.json entry qwen3.8-27b (flags unchanged from that entry: -ngl 99 --split-mode layer --flash-attn on -ctk q8_0 -ctv q8_0). time_to_healthy_s (169 s, 2026-11-01) was measured by sysop serve with sysop's 2 slots of 32768 config (SERVE_SLOTS 2, SERVE_CTX 32768), not with the config served here. tok_s_sysop (26.5, 2026-10-06) was measured with the 8 slots of 4096 throughput benchmark config, which refuses any request over 4096 tokens (exceed_context_size_error); pi's own system prompt was measured at about 1600 tokens live on 2026-11-11, from pi's own request. The served config is 2 slots of 16384: 16384 per slot is a conservative pick (an agent needs room), sysop served this model at 2 x 32768, and the 2 x 16384 config has no run of its own. The time to healthy and tok/s of the served config are UNMEASURED in this repo. llama-server gets --parallel 2 and -c 32768, as in the reference scripts/kaggle/common.py."
+      }
+    },
+    {
+      "candidate": "C",
+      "shape": "split",
+      "family": "MoE, 26B total / 4B active",
+      "status": "partial",
+      "vendor": "google",
+      "vendor_source": "model repo owner is google",
+      "model": "google/gemma-4-26B-A4B-it-qat-q4_0-gguf/gemma-4-26B_q4_0-it.gguf",
+      "quant": "q4_0 QAT (from the file name)",
+      "context": null,
+      "vram_gb": null,
+      "tok_s": null,
+      "tok_s_sysop": 133.7,
+      "tok_s_source": "sysop reference scripts/kaggle/models.json tok_s (133.7), whose own source line reads 'spike 2, 2026-10-06: 2x T4, 8 parallel, 64x256 tokens, llama.cpp CUDA q8_0 KV'; measured by sysop on 2026-10-06, not by spikes/kaggle_probe.py and not re-measured on 2026-11-01",
+      "tok_s_measured_on": "2026-10-06",
+      "sysop_model_id": "gemma-4-26b-a4b",
+      "time_to_healthy_s": 138,
+      "time_to_healthy_source": "ready_s printed by sysop serve up, measured by sysop serve (sysop.py serve up/list) on 2026-11-01, not by spikes/kaggle_probe.py",
+      "measured_on": "2026-11-01",
+      "notes": "context and VRAM not reported by sysop serve; left null.",
+      "serve": {
+        "slots": 2,
+        "ctx": 16384,
+        "flags": [
+          "-ngl",
+          "99",
+          "--split-mode",
+          "layer",
+          "--flash-attn",
+          "on",
+          "-ctk",
+          "q8_0",
+          "-ctv",
+          "q8_0"
+        ],
+        "source": "sysop reference scripts/kaggle/models.json entry gemma-4-26b-a4b (flags unchanged from that entry: -ngl 99 --split-mode layer --flash-attn on -ctk q8_0 -ctv q8_0). time_to_healthy_s (138 s, 2026-11-01) was measured by sysop serve with sysop's 2 slots of 32768 config (SERVE_SLOTS 2, SERVE_CTX 32768), not with the config served here. tok_s_sysop (133.7, 2026-10-06) was measured with the 8 slots of 4096 throughput benchmark config, which refuses any request over 4096 tokens (exceed_context_size_error); pi's own system prompt was measured at about 1600 tokens live on 2026-11-11, from pi's own request. The served config is 2 slots of 16384: 16384 per slot is a conservative pick (an agent needs room), sysop served this model at 2 x 32768, and the 2 x 16384 config has no run of its own. The time to healthy and tok/s of the served config are UNMEASURED in this repo. llama-server gets --parallel 2 and -c 32768, as in the reference scripts/kaggle/common.py."
+      }
+    }
+  ],
+  "single_model_one_t4": [],
+  "two_small_models": [
+    {
+      "candidate": "S",
+      "shape": "duo",
+      "family": "two small models, one per T4 (two llama-server processes)",
+      "status": "unmeasured",
+      "vendor": null,
+      "vendor_source": null,
+      "models": [
+        {
+          "role": null,
+          "sysop_model_id": null,
+          "model": null,
+          "quant": null,
+          "context": null,
+          "vram_gb": null,
+          "tok_s": null,
+          "vendor": null,
+          "base_vendor": null
+        },
+        {
+          "role": null,
+          "sysop_model_id": null,
+          "model": null,
+          "quant": null,
+          "context": null,
+          "vram_gb": null,
+          "tok_s": null,
+          "vendor": null,
+          "base_vendor": null
+        }
+      ],
+      "time_to_healthy_s": null,
+      "measured_on": null,
+      "notes": "not tested: sysop serve runs one model on both T4s and has no two-process mode; plan \u00a74.3 ships this variant only if T0 measures it as useful. Shape duo: each of the two models carries a role (build or review; null until measured), its vendor, and base_vendor when it is a derivative (the vendor whose weights it derives from; null otherwise). Two models of one lineage vendor are refused (kaggle/render.py duo_problems). Not served: kaggle-duo-serve."
+    }
+  ],
+  "experimental_note": "experimental: the unmeasured probe candidates a preset marked \"experimental\": true may name (kaggle/render.py experimental_spec). Each entry names its probe candidate (the file and quant come from it, never repeated here; the revision is pinned in kaggle/pins.json) and holds the serve configuration the notebook runs it with. Every entry is UNMEASURED: no probe has run, and a run here is one that the owner's live run records. A shape other than split is not served: one model is served across both T4s. A probe candidate moves out of this list only with a complete probe result (kaggle/probes.py).",
+  "experimental": [
+    {
+      "candidate": "P1",
+      "sysop_model_id": "bonsai-2-27b",
+      "shape": "split",
+      "status": "unmeasured",
+      "serve": {
+        "slots": 2,
+        "ctx": 16384,
+        "flags": [
+          "-ngl",
+          "99",
+          "--split-mode",
+          "layer",
+          "--flash-attn",
+          "on",
+          "-ctk",
+          "q8_0",
+          "-ctv",
+          "q8_0"
+        ],
+        "source": "spikes/kaggle_probe.py SERVE_FLAGS, the flags that script passes to its candidate (serve.ipynb.tmpl uses the same; no probe has run). The slots (2) and the per-slot context (16384) are a pick the owner accepted, with no run of their own: the probe picks its own context from its ladder (65536 down to 8192) and no probe has run, so the served context is UNMEASURED. The model card says Q2_0 needs llama.cpp b11556 or later (not checked here); this repo's pin is b11960. The PTQ1_0 file is not served; the catalog notes say it needs a fork (not checked here). The card's quality claim is the vendor's, not ours."
+      },
+      "notes": "The model card says Q2_0 needs llama.cpp b11556 or later (not checked here); this repo's pin is b11960. The PTQ1_0 file is not served; the catalog notes say it needs a fork (not checked here). The card's quality claim is the vendor's, not ours."
+    },
+    {
+      "candidate": "P2",
+      "sysop_model_id": "gemma-4-26b-a4b-ud-iq4-xs",
+      "shape": "split",
+      "status": "unmeasured",
+      "serve": {
+        "slots": 2,
+        "ctx": 16384,
+        "flags": [
+          "-ngl",
+          "99",
+          "--split-mode",
+          "layer",
+          "--flash-attn",
+          "on",
+          "-ctk",
+          "q8_0",
+          "-ctv",
+          "q8_0"
+        ],
+        "source": "spikes/kaggle_probe.py SERVE_FLAGS, the flags that script passes to its candidate (serve.ipynb.tmpl uses the same; no probe has run). The slots (2) and the per-slot context (16384) are a pick the owner accepted, with no run of their own: the probe picks its own context from its ladder (65536 down to 8192) and no probe has run, so the served context is UNMEASURED. Unsloth Dynamic IQ4_XS, not google's QAT file (candidate C, partial). The split across both T4s is meant to leave room for the KV cache; whether it does is UNMEASURED."
+      },
+      "notes": "Unsloth Dynamic IQ4_XS, not google's QAT file (candidate C, partial). The split across both T4s is meant to leave room for the KV cache; whether it does is UNMEASURED."
+    },
+    {
+      "candidate": "P3",
+      "sysop_model_id": "mellum-2.1-12b-a2.5b-thinking-q4km",
+      "shape": "split",
+      "status": "unmeasured",
+      "serve": {
+        "slots": 2,
+        "ctx": 16384,
+        "flags": [
+          "-ngl",
+          "99",
+          "--split-mode",
+          "layer",
+          "--flash-attn",
+          "on",
+          "-ctk",
+          "q8_0",
+          "-ctv",
+          "q8_0"
+        ],
+        "source": "spikes/kaggle_probe.py SERVE_FLAGS, the flags that script passes to its candidate (serve.ipynb.tmpl uses the same; no probe has run). The slots (2) and the per-slot context (16384) are a pick the owner accepted, with no run of their own: the probe picks its own context from its ladder (65536 down to 8192) and no probe has run, so the served context is UNMEASURED. The name says thinking output, so the verdict-format test matters most: UNMEASURED. The notes say b11960 names the mellum architecture (not checked here)."
+      },
+      "notes": "The name says thinking output, so the verdict-format test matters most: UNMEASURED. The notes say b11960 names the mellum architecture (not checked here)."
+    },
+    {
+      "candidate": "P4",
+      "sysop_model_id": "lfm2.5-24b-a2b-q4-0",
+      "shape": "split",
+      "status": "unmeasured",
+      "serve": {
+        "slots": 2,
+        "ctx": 16384,
+        "flags": [
+          "-ngl",
+          "99",
+          "--split-mode",
+          "layer",
+          "--flash-attn",
+          "on",
+          "-ctk",
+          "q8_0",
+          "-ctv",
+          "q8_0"
+        ],
+        "source": "spikes/kaggle_probe.py SERVE_FLAGS, the flags that script passes to its candidate (serve.ipynb.tmpl uses the same; no probe has run). The slots (2) and the per-slot context (16384) are a pick the owner accepted, with no run of their own: the probe picks its own context from its ladder (65536 down to 8192) and no probe has run, so the served context is UNMEASURED. The notes say the lfm2 and lfm2moe architectures are in b11960 (not checked here). Licence, as the notes give it: LFM Open License 1.0 (custom), not checked here: read it before any commercial use."
+      },
+      "notes": "The notes say the lfm2 and lfm2moe architectures are in b11960 (not checked here). Licence, as the notes give it: LFM Open License 1.0 (custom), not checked here: read it before any commercial use."
+    },
+    {
+      "candidate": "P5",
+      "sysop_model_id": "laguna-xs-2.1-q4km",
+      "shape": "split",
+      "status": "unmeasured",
+      "serve": {
+        "slots": 2,
+        "ctx": 16384,
+        "flags": [
+          "-ngl",
+          "99",
+          "--split-mode",
+          "layer",
+          "--flash-attn",
+          "on",
+          "-ctk",
+          "q8_0",
+          "-ctv",
+          "q8_0"
+        ],
+        "source": "spikes/kaggle_probe.py SERVE_FLAGS, the flags that script passes to its candidate (serve.ipynb.tmpl uses the same; no probe has run). The slots (2) and the per-slot context (16384) are a pick the owner accepted, with no run of their own: the probe picks its own context from its ladder (65536 down to 8192) and no probe has run, so the served context is UNMEASURED. The notes say the laguna architecture is in b11960 (not checked here). Licence, as the notes give it: openmdw-1.1, not checked here."
+      },
+      "notes": "The notes say the laguna architecture is in b11960 (not checked here). Licence, as the notes give it: openmdw-1.1, not checked here."
+    },
+    {
+      "candidate": "P6",
+      "sysop_model_id": "qwen3.8-27b-ud-iq4-xs",
+      "shape": "split",
+      "status": "unmeasured",
+      "serve": {
+        "slots": 2,
+        "ctx": 16384,
+        "flags": [
+          "-ngl",
+          "99",
+          "--split-mode",
+          "layer",
+          "--flash-attn",
+          "on",
+          "-ctk",
+          "q8_0",
+          "-ctv",
+          "q8_0"
+        ],
+        "source": "spikes/kaggle_probe.py SERVE_FLAGS, the flags that script passes to its candidate (serve.ipynb.tmpl uses the same; no probe has run). The slots (2) and the per-slot context (16384) are a pick the owner accepted, with no run of their own: the probe picks its own context from its ladder (65536 down to 8192) and no probe has run, so the served context is UNMEASURED. The notes call it dense; its speed is UNMEASURED. It is the comparison for candidate B's family; experimental-qwen names it (docs/MODELS.md, section 7)."
+      },
+      "notes": "The notes call it dense; its speed is UNMEASURED. It is the comparison for candidate B's family; experimental-qwen names it (docs/MODELS.md, section 7)."
+    }
+  ],
+  "open_candidates": [
+    {
+      "candidate": "D",
+      "family": "MoE, 12B total / 2.5B active, thinking, code-tuned",
+      "status": "unmeasured",
+      "sysop_model_id": "mellum-2.1-12b-a2.5b-thinking",
+      "vendor": "jetbrains",
+      "vendor_source": "the publisher named for the model in the open-model candidate table (the vendor for review independence); engine/route.py maps mellum to jetbrains",
+      "model": null,
+      "quant": null,
+      "context": null,
+      "vram_gb": null,
+      "tok_s": null,
+      "time_to_healthy_s": null,
+      "measured_on": null,
+      "notes": "ids only: nothing was run. No serve configuration exists, so kaggle/render.py refuses this id and no preset may name it until a probe measures it."
+    },
+    {
+      "candidate": "E",
+      "family": "hybrid, 24B total / 2B active, tool-calling focus",
+      "status": "unmeasured",
+      "sysop_model_id": "lfm2.5-24b-a2b",
+      "vendor": "liquid",
+      "vendor_source": "the publisher named for the model in the open-model candidate table (the vendor for review independence); engine/route.py maps lfm to liquid",
+      "model": null,
+      "quant": null,
+      "context": null,
+      "vram_gb": null,
+      "tok_s": null,
+      "time_to_healthy_s": null,
+      "measured_on": null,
+      "notes": "ids only: nothing was run. Licence is the LFM Open License 1.0, custom: read it before any commercial use. No serve configuration exists; render refuses it."
+    },
+    {
+      "candidate": "F",
+      "family": "MoE, 33B total, agentic software engineering",
+      "status": "unmeasured",
+      "sysop_model_id": "laguna-xs-2.1",
+      "vendor": "poolside",
+      "vendor_source": "the publisher named for the model in the open-model candidate table (the vendor for review independence); engine/route.py maps laguna to poolside",
+      "model": null,
+      "quant": null,
+      "context": null,
+      "vram_gb": null,
+      "tok_s": null,
+      "time_to_healthy_s": null,
+      "measured_on": null,
+      "notes": "ids only: nothing was run. Split across both T4s if probed. No serve configuration exists; render refuses it."
+    },
+    {
+      "candidate": "G",
+      "family": "dense, 27B, ternary build of Qwen3.8-27B",
+      "status": "unmeasured",
+      "sysop_model_id": "bonsai-2-27b",
+      "vendor": "alibaba",
+      "vendor_source": "a derivative (a ternary build of Qwen3.8-27B) takes its base model's vendor; engine/route.py maps bonsai to alibaba, so it cannot review qwen's work",
+      "model": null,
+      "quant": null,
+      "context": null,
+      "vram_gb": null,
+      "tok_s": null,
+      "time_to_healthy_s": null,
+      "measured_on": null,
+      "notes": "ids only: nothing was run. Apache-2.0. No serve configuration exists; render refuses it."
+    }
+  ],
+  "second_session": {
+    "status": "measured",
+    "measured_on": "2026-11-01",
+    "answer": "accepted: a second GPU kernel was pushed and ran to COMPLETE while the serve kernel was RUNNING",
+    "detail": "see docs/engines.md"
+  },
+  "probe_note": "The probe candidates, in probe order, for the owner's L5 runs (spikes/kaggle_probe.py probe, one Kaggle session each; the owner's estimate of about one GPU-hour per candidate is UNMEASURED). P0 is the control: candidate A's model, probed like the rest so spikes/probe_table.py compares them on one footing. Each stays UNMEASURED until a COMPLETE result for it with a Kaggle run id is in `probes` (kaggle/probes.py, render.py). Their model revisions are in kaggle/pins.json at the revision_seen commits (what Hugging Face showed: P1 to P6 on 2026-11-24, P0 on 2026-11-30; P0's is the pin already held for qwen3.6-35b-a3b). Those commits are not confirmed by a live run: the live run confirms each one. The vendor follows the base model: a quantised derivative never reviews its base model's work (E-D32). Every candidate is inference only (no non-ML compute on Kaggle).",
+  "probe_candidates": [
+    {
+      "candidate": "P0",
+      "order": 0,
+      "model_id": "qwen3.6-35b-a3b",
+      "family": "MoE, 35B total / 3B active (the control: today's served default, candidate A)",
+      "vendor": "alibaba",
+      "vendor_source": "a quantised derivative takes its base model's vendor (E-D32): base Qwen/Qwen3.6-35B-A3B (the repo's base_model tag)",
+      "model": "unsloth/Qwen3.6-35B-A3B-GGUF/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+      "quant": "UD-Q4_K_M",
+      "bytes": 22134528992,
+      "shape": "split",
+      "licence": "apache-2.0",
+      "status": "unmeasured",
+      "kaggle_run_id": null,
+      "revision_seen": {
+        "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+        "sha": "a483e9e6cbd595906af30beda3187c2663a1118c",
+        "read": "2026-11-30, Hugging Face model API and tree API (not pinned by this read; the same sha is the model_revisions pin for qwen3.6-35b-a3b in kaggle/pins.json)"
+      },
+      "notes": "The control. Candidate A's model, probed under the same ladder and tests as P1 to P6, so spikes/probe_table.py compares them on one footing. The probe picks its own per-slot context from its ladder; it does not run the served 2 x 32768 config, and the bytes are the file's size at the pinned revision."
+    },
+    {
+      "candidate": "P1",
+      "order": 1,
+      "model_id": "bonsai-2-27b",
+      "family": "dense 27B, a ternary 2-bit build (Q2_0) of Qwen3.8-27B",
+      "vendor": "alibaba",
+      "vendor_source": "a quantised derivative takes its base model's vendor (E-D32): base Qwen/Qwen3.8-27B",
+      "model": "prism-ml/Ternary-Bonsai-2-27B-gguf/Ternary-Bonsai-2-27B-Q2_0.gguf",
+      "quant": "Q2_0",
+      "bytes": 7626008928,
+      "shape": "single",
+      "licence": "apache-2.0",
+      "status": "unmeasured",
+      "kaggle_run_id": null,
+      "revision_seen": {
+        "repo": "prism-ml/Ternary-Bonsai-2-27B-gguf",
+        "sha": "839bd57023c1558945afea70a74fa83c054f35f9",
+        "read": "2026-11-24, Hugging Face model API and tree API (the same sha is the model_revisions pin in kaggle/pins.json; not confirmed by a live run)"
+      },
+      "notes": "Needs llama.cpp >= b11556 for Q2_0 (the model card); the probe pin b11960 is later. The PTQ1_0 file needs a fork and is out. The card's quality claim is a vendor claim, not ours."
+    },
+    {
+      "candidate": "P2",
+      "order": 2,
+      "model_id": "gemma-4-26b-a4b-ud-iq4-xs",
+      "family": "MoE, 26B total / 4B active, Unsloth Dynamic IQ4_XS",
+      "vendor": "google",
+      "vendor_source": "model family owner is google (the base model)",
+      "model": "unsloth/gemma-4-26B-A4B-it-GGUF/gemma-4-26B-A4B-it-UD-IQ4_XS.gguf",
+      "quant": "UD-IQ4_XS",
+      "bytes": 13597177568,
+      "shape": "single",
+      "licence": "apache-2.0",
+      "status": "unmeasured",
+      "kaggle_run_id": null,
+      "revision_seen": {
+        "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+        "sha": "c099eb48e663fd284577b04978a94ffccb261841",
+        "read": "2026-11-24, Hugging Face model API and tree API (the same sha is the model_revisions pin in kaggle/pins.json; not confirmed by a live run)"
+      },
+      "notes": "13.6 GB on a 16 GB T4 leaves little for the KV cache (UNMEASURED: the probe has not run); the probe finds the largest context that starts. Not the serve candidate C (google's QAT file)."
+    },
+    {
+      "candidate": "P3",
+      "order": 3,
+      "model_id": "mellum-2.1-12b-a2.5b-thinking-q4km",
+      "family": "MoE, 12B total / 2.5B active, thinking output, code-tuned",
+      "vendor": "jetbrains",
+      "vendor_source": "model family owner is JetBrains (the base model)",
+      "model": "JetBrains/Mellum2.1-12B-A2.5B-Thinking-GGUF/Mellum2.1-12B-A2.5B-Thinking-Q4_K_M.gguf",
+      "quant": "Q4_K_M",
+      "bytes": 8071295264,
+      "shape": "single",
+      "licence": "apache-2.0",
+      "status": "unmeasured",
+      "kaggle_run_id": null,
+      "revision_seen": {
+        "repo": "JetBrains/Mellum2.1-12B-A2.5B-Thinking-GGUF",
+        "sha": "4159d684ffdb09ba89dc2a58feb3e75c54eef036",
+        "read": "2026-11-24, Hugging Face model API and tree API (the same sha is the model_revisions pin in kaggle/pins.json; not confirmed by a live run)"
+      },
+      "notes": "The architecture is named in b11960 (mellum). Thinking output: the verdict-format test is the one that matters most."
+    },
+    {
+      "candidate": "P4",
+      "order": 4,
+      "model_id": "lfm2.5-24b-a2b-q4-0",
+      "family": "hybrid, 24B total / 2B active, tool-calling focus",
+      "vendor": "liquid",
+      "vendor_source": "model family owner is Liquid AI (the base model)",
+      "model": "LiquidAI/LFM2.5-24B-A2B-GGUF/LFM2.5-24B-A2B-Q4_0.gguf",
+      "quant": "Q4_0",
+      "bytes": 13578190912,
+      "shape": "single",
+      "licence": "other (LFM Open License 1.0, custom: read it before any commercial use)",
+      "status": "unmeasured",
+      "kaggle_run_id": null,
+      "revision_seen": {
+        "repo": "LiquidAI/LFM2.5-24B-A2B-GGUF",
+        "sha": "d790f111166905bfb36a81e12a403701ac23a1ca",
+        "read": "2026-11-24, Hugging Face model API and tree API (the same sha is the model_revisions pin in kaggle/pins.json; not confirmed by a live run)"
+      },
+      "notes": "The architectures lfm2 and lfm2moe are in b11960. Tight on one T4 at Q4_0."
+    },
+    {
+      "candidate": "P5",
+      "order": 5,
+      "model_id": "laguna-xs-2.1-q4km",
+      "family": "33B total (active unconfirmed), trained for agentic software engineering (vendor claim)",
+      "vendor": "poolside",
+      "vendor_source": "model family owner is poolside (the base model)",
+      "model": "poolside/Laguna-XS-2.1-GGUF/Laguna-XS-2.1-Q4_K_M.gguf",
+      "quant": "Q4_K_M",
+      "bytes": 20274300032,
+      "shape": "split",
+      "licence": "openmdw-1.1",
+      "status": "unmeasured",
+      "kaggle_run_id": null,
+      "revision_seen": {
+        "repo": "poolside/Laguna-XS-2.1-GGUF",
+        "sha": "1a37c0a5fb8c7a18e6106decb6be6327d1b63fa6",
+        "read": "2026-11-24, Hugging Face model API and tree API (the same sha is the model_revisions pin in kaggle/pins.json; not confirmed by a live run)"
+      },
+      "notes": "Split across both T4s. The architecture laguna is in b11960. Its free OpenRouter ids ended 2026-10-31 (research note)."
+    },
+    {
+      "candidate": "P6",
+      "order": 6,
+      "model_id": "qwen3.8-27b-ud-iq4-xs",
+      "family": "dense 27B, Unsloth Dynamic IQ4_XS (for comparison with P1)",
+      "vendor": "alibaba",
+      "vendor_source": "model family owner is Alibaba (the base model)",
+      "model": "unsloth/Qwen3.8-27B-GGUF/Qwen3.8-27B-UD-IQ4_XS.gguf",
+      "quant": "UD-IQ4_XS",
+      "bytes": 14352911264,
+      "shape": "split",
+      "licence": "apache-2.0",
+      "status": "unmeasured",
+      "kaggle_run_id": null,
+      "revision_seen": {
+        "repo": "unsloth/Qwen3.8-27B-GGUF",
+        "sha": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+        "read": "2026-11-24, Hugging Face model API and tree API (the same sha is the model_revisions pin in kaggle/pins.json; not confirmed by a live run)"
+      },
+      "notes": "Dense and slower (UNMEASURED: the probe has not run); split for comparison. The serve candidate B pins an older revision of this repo (4ca72078, 2026-11-01); the head has moved since."
+    }
+  ],
+  "probes": []
+}

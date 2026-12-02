@@ -1,0 +1,145 @@
+# The Kaggle setup, started from the Actions tab: the browser route to `gh piv kaggle setup` for this one repo, and to
+# `gh piv kaggle rotate` when the rotate box is ticked. It runs the same command the terminal runs, from the engine pinned
+# below, so the two routes share one implementation (gh-piv/piv/serve.py). It writes the private Kaggle dataset
+# <account>/pivotal-serve-secrets and the two endpoint secrets. The key is made by piv and is never printed.
+#
+# tools/render_starter.py writes the engine repo and its release SHA in place of the placeholders below, so an
+# unedited copy fails closed. The starter renders this file; piv init never writes it.
+
+name: Kaggle setup
+
+on:
+  workflow_dispatch:
+    inputs:
+      rotate:
+        description: "Replace an existing key: tick only when the dataset already exists (setup refuses when it does)"
+        type: boolean
+        default: false
+
+# One run at a time: two runs must not write the same dataset. A run that waits is not cancelled by the next one.
+concurrency:
+  group: kaggle-setup
+  cancel-in-progress: false
+
+# No token by default. The one write token is the repo secret PIVOTAL_SETUP_TOKEN, given only to the steps that
+# read or write the repo's secrets. Its scope is in docs/QUICKSTART.md and the starter README.
+permissions: {}
+
+jobs:
+  setup:
+    name: Kaggle setup
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check who started it and from which branch
+        # Before any write and before the engine is checked out: the run stops here for a run from another branch, a user
+        # who does not own this repo, or a user without write access. Nothing here reads the repo's code.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          ACTOR: ${{ github.actor }}
+          REF_NAME: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DEFAULT_BRANCH" ] || [ "$REF_NAME" != "$DEFAULT_BRANCH" ]; then
+            echo "Kaggle setup runs from the default branch ($DEFAULT_BRANCH), not from $REF_NAME: start it from the default branch" >&2
+            exit 1
+          fi
+          # The endpoint pair goes only on a repo its owner runs (Kaggle's terms are personal, non-commercial use).
+          if [ "${REPO_OWNER,,}" != "${ACTOR,,}" ]; then
+            echo "Kaggle setup sets the endpoint only for the owner of the repo: $REPO is owned by $REPO_OWNER, not by $ACTOR" >&2
+            exit 1
+          fi
+          permission="$(gh api "repos/$REPO/collaborators/$ACTOR/permission" --jq .permission)"
+          case "$permission" in
+            admin | maintain | write) echo "$ACTOR has $permission on $REPO" ;;
+            *) echo "Kaggle setup needs write access to $REPO, and $ACTOR has ${permission:-none}" >&2; exit 1 ;;
+          esac
+
+      - name: Check out the engine at the pinned release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: __PIVOTAL_ENGINE__
+          ref: "0000000000000000000000000000000000000000"
+          path: pivotal
+          persist-credentials: false
+
+      - name: Install the pinned Kaggle CLI
+        # No secret here. The versions are the ones factory.yml installs for the Kaggle session (docs/engines.md).
+        run: |
+          python3 -m venv "$RUNNER_TEMP/kaggle-setup-venv"
+          "$RUNNER_TEMP/kaggle-setup-venv/bin/pip" install --disable-pip-version-check --no-input kaggle==2.2.4 six==1.17.0
+
+      - name: Check the setup token belongs to the repo owner
+        # Before any Kaggle or repo write: piv reads the token's login and sets the endpoint pair only on a repo that login owns.
+        # A token of another login would write the dataset and then refuse, so this run stops here instead.
+        env:
+          GH_TOKEN: ${{ secrets.PIVOTAL_SETUP_TOKEN }}
+          REPO_OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          if ! login="$(gh api user --jq .login)" || [ -z "$login" ]; then
+            echo "PIVOTAL_SETUP_TOKEN did not answer with a login: check that the token is set and has not expired" >&2
+            exit 1
+          fi
+          if [ "${login,,}" != "${REPO_OWNER,,}" ]; then
+            echo "PIVOTAL_SETUP_TOKEN belongs to $login, not to $REPO_OWNER, the owner of this repo: make the token from $REPO_OWNER's account" >&2
+            exit 1
+          fi
+          echo "PIVOTAL_SETUP_TOKEN belongs to $REPO_OWNER"
+
+      - name: Set up or rotate the Kaggle endpoint for this repo
+        env:
+          # The one write token: the repo's endpoint secrets and account variable (docs/QUICKSTART.md, the starter README).
+          GH_TOKEN: ${{ secrets.PIVOTAL_SETUP_TOKEN }}
+          # The surface this run starts from: a refused setup names the Actions rotate box, not the terminal command.
+          PIVOTAL_KAGGLE_SURFACE: actions
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          NGROK_AUTHTOKEN: ${{ secrets.NGROK_AUTHTOKEN }}
+          PIVOTAL_KAGGLE_URL: ${{ secrets.PIVOTAL_KAGGLE_URL }}
+          PIVOTAL_KAGGLE_ACCOUNT: ${{ vars.PIVOTAL_KAGGLE_ACCOUNT }}
+          PIV_KAGGLE: ${{ runner.temp }}/kaggle-setup-venv/bin/kaggle
+          ENGINE_CLI: ${{ github.workspace }}/pivotal/gh-piv/gh-piv
+          REPO: ${{ github.repository }}
+          ROTATE: ${{ inputs.rotate }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KAGGLE_API_TOKEN" ]; then
+            echo "KAGGLE_API_TOKEN is not set: add your Kaggle API token as the repo secret KAGGLE_API_TOKEN, then run this again" >&2
+            exit 2
+          fi
+          # The same command the terminal runs for this one repo. A repo with an account marker is set for the run's account,
+          # which is the run's KAGGLE_USERNAME (piv refuses any other name): the marker is a list of names, so it is never
+          # passed as the account. piv checks the run's account against the marker itself.
+          if [ "$ROTATE" = true ]; then
+            args=(kaggle rotate "$REPO" --only)
+          else
+            args=(kaggle setup "$REPO")
+          fi
+          if [ -n "$PIVOTAL_KAGGLE_ACCOUNT" ]; then
+            # The account's key is its API token (starter/README.md): piv reads it as KAGGLE_KEY, and only a run with --account reads it.
+            args+=(--account "$KAGGLE_USERNAME")
+            export KAGGLE_KEY="$KAGGLE_API_TOKEN"
+          fi
+          python3 "$ENGINE_CLI" "${args[@]}"
+
+      - name: Check the repo holds the endpoint pair
+        # A run that exits 0 must leave both secrets on the repo. Only the read of the names is done here.
+        env:
+          GH_TOKEN: ${{ secrets.PIVOTAL_SETUP_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          names="$(gh secret list --repo "$REPO" --json name --jq '.[].name')"
+          for name in PIVOTAL_KAGGLE_URL PIVOTAL_KAGGLE_KEY; do
+            if ! grep -qx "$name" <<< "$names"; then
+              echo "$name is not set on $REPO: the run ended without the endpoint pair. The step above says why" >&2
+              exit 1
+            fi
+          done
+          echo "$REPO holds PIVOTAL_KAGGLE_URL and PIVOTAL_KAGGLE_KEY"

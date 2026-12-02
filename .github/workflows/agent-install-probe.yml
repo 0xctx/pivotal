@@ -1,0 +1,37 @@
+# Measure one agent CLI that has no pin yet, on a GitHub-hosted runner (spikes/agent_install_probe.py; docs/engines.md).
+# The owner runs it by hand (`gh workflow run agent-install-probe.yml -f agent=<name>`) and pastes the printed pins.json
+# entry into engine/setup/pins.json. It holds no secret and no write permission: it reads the public release, installs
+# nothing on the host, and never sends a provider key. The one checkout is this repository at the dispatched commit.
+name: agent-install-probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      agent:
+        description: "The agent to measure. Its official source is declared in engine/setup/pins.json"
+        type: choice
+        required: true
+        options:
+          - codex
+          - grok
+          - phi
+          - pi-go
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: probe ${{ inputs.agent }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the engine at this commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Measure the agent and print its pins.json entry
+        env:
+          AGENT: ${{ inputs.agent }}
+        run: python3 -I spikes/agent_install_probe.py "$AGENT"

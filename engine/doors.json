@@ -1,0 +1,39 @@
+{
+  "doors": {
+    "anthropic": {"secrets": ["CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"]},
+    "openai": {"secrets": ["OPENAI_API_KEY"]},
+    "xai": {"secrets": ["XAI_API_KEY"]},
+    "google": {
+      "secrets": ["GEMINI_API_KEY"],
+      "what": "Gemini's free tier, a reviewer or a builder",
+      "page": "aistudio.google.com/apikey",
+      "data_use": "Google"
+    },
+    "groq": {
+      "secrets": ["GROQ_API_KEY"],
+      "what": "gpt-oss-120b on Groq, a reviewer",
+      "page": "console.groq.com/keys"
+    },
+    "openrouter": {
+      "secrets": ["OPENROUTER_API_KEY"],
+      "what": "OpenRouter, billed per token, the last reviewer",
+      "page": "openrouter.ai/keys",
+      "data_use": "OpenRouter"
+    },
+    "kaggle": {"secrets": ["PIVOTAL_KAGGLE_KEY"]},
+    "cerebras": {"secrets": ["CEREBRAS_API_KEY"]},
+    "nvidia": {"secrets": ["NVIDIA_API_KEY"]},
+    "mistral": {"secrets": ["MISTRAL_API_KEY"]},
+    "together": {"secrets": ["TOGETHER_API_KEY"]},
+    "deepseek": {"secrets": ["DEEPSEEK_API_KEY"]}
+  },
+  "workers": {
+    "claude": ["anthropic"],
+    "codex": ["openai"],
+    "grok": ["xai"],
+    "phi": ["anthropic", "openai", "google"],
+    "pi": ["anthropic", "openai", "xai", "google", "groq", "openrouter", "kaggle", "cerebras", "nvidia", "mistral", "together", "deepseek"],
+    "omp": ["anthropic", "openai", "xai", "google", "groq", "openrouter", "kaggle", "cerebras", "nvidia", "mistral", "together", "deepseek"],
+    "pi-go": ["openai", "openrouter"]
+  }
+}

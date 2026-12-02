@@ -1,0 +1,118 @@
+# Start or keep the Kaggle serve kernel up ahead of a work session, with no build (docs/engines.md, Kaggle serving,
+# "Keeping the kernel up ahead of a session"). Dispatch only:
+#   gh workflow run kaggle-keep-warm.yml -f model=<kaggle model> [-f experimental=true]
+# It runs engine/modelsup.py, the rule the models-up job runs ahead of a build: reuse a live session, or push one when the
+# kernel is idle, then wait at most WAIT_SECONDS for the endpoint. It pushes at most once per account slot it tries, and
+# never deletes a kernel. There is no plan and no build. The job's token is read-only (contents: read): the checkout step
+# takes it as its default token input (persist-credentials: false keeps it out of git config), and no other step names a
+# GitHub token. The job runs the engine's modelsup and nothing from a work session's repo. The Kaggle secrets are on the
+# one step that runs modelsup. The run ends red unless the endpoint is warm, and its log names the reason (kaggle_why).
+#
+# With no PIVOTAL_KAGGLE_ACCOUNT the run warms slot 1. With one, it tries the declared slots in order and moves on only for a
+# fall-through reason (FALL_THROUGH in engine/modelsup.py: quota, slot_refused, no_credentials, no_endpoint); any other
+# reason ends the run at that slot, and the first slot that answers is warmed.
+#
+# The guard step refuses a dispatch from any branch but the default one. That is a line in each branch's copy of this file:
+# it stops a naive dispatch and is not a boundary, since a user with write access can dispatch a branch whose copy lacks it
+# (UNMEASURED: no run of this workflow has been dispatched). The job
+# declares no `environment:`, so it names no GitHub Environment whose rules could limit these secrets to the default branch
+# (UNMEASURED: no run of this workflow has been dispatched, and no test reads the repository's settings). The job runs on a
+# GitHub-hosted runner (ubuntu-24.04), with modelsup's budget: timeout-minutes is modelsup.JOB_MINUTES (test_kaggle_keep_warm
+# checks it), and the wait is modelsup's WAIT_SECONDS, which this file does not set.
+
+name: kaggle-keep-warm
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "The Kaggle model to serve: the kaggle.model of the preset the work session runs (presets/*.json), e.g. qwen3.6-35b-a3b"
+        type: string
+        required: true
+      experimental:
+        description: "true for a preset marked experimental (its model may be UNMEASURED); false otherwise"
+        type: string
+        default: "false"
+        required: false
+
+# The group keeps two keep-warm runs from pushing at once. A run waiting behind another may be replaced by the next dispatch (GitHub's documented rule; UNMEASURED here: no run of this workflow has been dispatched).
+concurrency:
+  group: kaggle-keep-warm
+  cancel-in-progress: false
+
+# The job's token is read-only (contents: read). The checkout step takes it as its default token input, and no other step names a GitHub token. The job reads the engine checkout and holds the Kaggle account only on the modelsup step.
+permissions: {}
+
+jobs:
+  warm:
+    name: keep the kernel warm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 38
+    permissions:
+      contents: read
+    steps:
+      - name: Refuse a dispatch from another branch
+        # Before any secret is in reach. It stops a naive dispatch from another branch; it is a line in each branch's copy of
+        # this file, not a boundary (docs/engines.md, "Keeping the kernel up ahead of a session").
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DEFAULT_BRANCH" ] || [ "$REF_NAME" != "$DEFAULT_BRANCH" ]; then
+            echo "kaggle keep-warm runs from the default branch ($DEFAULT_BRANCH), not from $REF_NAME: run it from the default branch" >&2
+            exit 1
+          fi
+
+      - name: Check out the engine at this commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Kaggle CLI
+        # No secret here. The versions are the ones factory.yml's models-up job installs (test_kaggle_keep_warm checks the line).
+        run: |
+          python3 -m venv "$RUNNER_TEMP/kaggle-venv"
+          "$RUNNER_TEMP/kaggle-venv/bin/pip" install --disable-pip-version-check --no-input kaggle==2.2.4 six==1.17.0
+
+      - name: Start or keep the Kaggle session up
+        id: up
+        env:
+          # The same secrets, variables and CLI path as factory.yml's models-up step (test_kaggle_keep_warm checks they match).
+          PIVOTAL_KAGGLE_URL: ${{ secrets.PIVOTAL_KAGGLE_URL }}
+          PIVOTAL_KAGGLE_KEY: ${{ secrets.PIVOTAL_KAGGLE_KEY }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_USERNAME_2: ${{ secrets.KAGGLE_USERNAME_2 }}
+          KAGGLE_KEY_2: ${{ secrets.KAGGLE_KEY_2 }}
+          PIVOTAL_KAGGLE_URL_2: ${{ secrets.PIVOTAL_KAGGLE_URL_2 }}
+          PIVOTAL_KAGGLE_KEY_2: ${{ secrets.PIVOTAL_KAGGLE_KEY_2 }}
+          KAGGLE_USERNAME_3: ${{ secrets.KAGGLE_USERNAME_3 }}
+          KAGGLE_KEY_3: ${{ secrets.KAGGLE_KEY_3 }}
+          PIVOTAL_KAGGLE_URL_3: ${{ secrets.PIVOTAL_KAGGLE_URL_3 }}
+          PIVOTAL_KAGGLE_KEY_3: ${{ secrets.PIVOTAL_KAGGLE_KEY_3 }}
+          PIVOTAL_KAGGLE_ACCOUNT: ${{ vars.PIVOTAL_KAGGLE_ACCOUNT }}
+          PIVOTAL_KAGGLE_ENGINE_DATASET: ${{ vars.PIVOTAL_KAGGLE_ENGINE_DATASET }}
+          PIVOTAL_KAGGLE_ENGINE_SHA256: ${{ vars.PIVOTAL_KAGGLE_ENGINE_SHA256 }}
+          # The model and the experimental flag are the inputs. modelsup validates the model (KAGGLE_MODEL) and the renderer checks
+          # it against the catalog's measured candidates. The flag is "true" for the value "true" and empty otherwise, and modelsup
+          # reads the empty string as false, as it reads plan's output in models-up.
+          KAGGLE_MODEL: ${{ inputs.model }}
+          KAGGLE_EXPERIMENTAL: ${{ inputs.experimental == 'true' && 'true' || '' }}
+          PIVOTAL_KEYLESS_CHECK: ${{ vars.PIVOTAL_KEYLESS_CHECK }}
+          PIV_KAGGLE: ${{ runner.temp }}/kaggle-venv/bin/kaggle
+        # exec: the Python process IS the step process, so no shell parent keeps the secrets in its environment.
+        run: exec python3 -I engine/modelsup.py
+
+      - name: Fail unless the endpoint is warm
+        # The outputs are modelsup's own words, read through env (F2). Anything but "true" is red, so a run that wrote nothing is red too.
+        env:
+          KAGGLE_OK: ${{ steps.up.outputs.kaggle_ok }}
+          KAGGLE_WHY: ${{ steps.up.outputs.kaggle_why }}
+        run: |
+          set -euo pipefail
+          if [ "$KAGGLE_OK" != "true" ]; then
+            echo "kaggle keep-warm: the endpoint is not warm (${KAGGLE_WHY:-no reason written}): see the up step's output" >&2
+            exit 1
+          fi
+          echo "kaggle keep-warm: the endpoint is warm"

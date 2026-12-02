@@ -1,0 +1,8 @@
+[
+  {
+    "id": "UC_REPLACE_WITH_CHANNEL_ID",
+    "name": "Example Kitchen",
+    "kind": "channel",
+    "glossary": ["autolyse", "Dutch oven"]
+  }
+]

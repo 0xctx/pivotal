@@ -1,0 +1,20 @@
+/* The stylesheet of the built site: one file, no web fonts, no imports. */
+:root { color-scheme: light dark; --measure: 46rem; --muted: #5b6370; }
+body { margin: 0; font: 1rem/1.6 system-ui, sans-serif; }
+.site-header, main, .site-footer { max-width: var(--measure); margin: 0 auto; padding: 0 1rem; }
+.site-header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding-top: 1rem; }
+.home { font-weight: 700; text-decoration: none; }
+#search { position: relative; margin-left: auto; }
+#search label { position: absolute; left: -9999px; }
+#search input { font: inherit; padding: 0.3rem 0.5rem; min-width: 14rem; }
+#search-results { position: absolute; right: 0; z-index: 1; margin: 0; padding: 0.5rem 1rem 0.5rem 1.5rem;
+  background: Canvas; border: 1px solid #8884; width: 22rem; max-height: 60vh; overflow: auto; }
+#search-results[hidden] { display: none; }
+.crumbs { list-style: none; padding: 0; display: flex; gap: 0.5rem; color: var(--muted); font-size: 0.9rem; }
+.crumbs li + li::before { content: "/"; margin-right: 0.5rem; }
+.meta { color: var(--muted); font-size: 0.9rem; }
+article h1 { line-height: 1.2; }
+aside { border-top: 1px solid #8884; margin-top: 2rem; padding-top: 1rem; }
+pre { overflow: auto; padding: 0.75rem; background: #8881; }
+blockquote { margin-left: 0; padding-left: 1rem; border-left: 3px solid #8884; color: var(--muted); }
+.site-footer { color: var(--muted); font-size: 0.85rem; padding-bottom: 2rem; }

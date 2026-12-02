@@ -1,0 +1,13 @@
+name: Ask Pivotal
+description: Ask Pivotal to change this repo. Pivotal opens a pull request, and you land it with /pivotal land.
+labels:
+  - pivotal
+body:
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change
+      description: One change, in your own words. Say how to check it, if you can.
+      placeholder: "For example: fix the typo in the first paragraph of README.md"
+    validations:
+      required: true

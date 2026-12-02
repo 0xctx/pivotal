@@ -1,0 +1,22 @@
+# The check the starter names in PIVOTAL_CHECK, run on every push to the default branch. The caller watches this workflow by
+# its name, so a red main files an incident. It needs no toolchain: the README must not be empty.
+name: Check
+
+on:
+  push:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The check
+        run: test -s README.md

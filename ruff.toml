@@ -1,0 +1,4 @@
+# The Python lint: ruff's pyflakes rules only (F). Style rules are out of scope (AGENTS.md, Commands).
+# test/test_pylint.py holds this file to exactly this selection.
+[lint]
+select = ["F"]

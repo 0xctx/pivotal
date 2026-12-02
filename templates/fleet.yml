@@ -1,0 +1,45 @@
+# The fleet workflow piv fleet setup writes into a fleet repo: one pinned issue that summarises every repo you watch.
+# It runs on a schedule and runs pinned engine code on GitHub data only; it never checks out this repo's code (F1).
+# piv fleet setup writes the engine's release SHA in place of the placeholder zeros, and the owner and fleet repo in
+# place of their placeholders, so an unedited copy fails closed. The cron line is the default (--every 3h).
+
+name: pivotal-fleet
+
+on:
+  schedule:
+    # Minute 17, not 0: the top of the hour is when most scheduled workflows start, so these runs start late there.
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+# One run at a time. A run that waits is not cancelled by the next one: a cancelled write could stop between the issue's
+# update and its pin.
+concurrency:
+  group: pivotal-fleet
+  cancel-in-progress: false
+
+# The job's own token writes the fleet repo's issue, and nothing else. The managed repos are read with the fleet token.
+permissions:
+  issues: write
+
+jobs:
+  digest:
+    name: digest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the engine at the pinned release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: __PIVOTAL_ENGINE__
+          ref: "0000000000000000000000000000000000000000"
+          path: pivotal
+          persist-credentials: false
+      - name: Publish the fleet issue
+        env:
+          # Reads of every managed repo: a fine-grained, read-only token for one owner (docs/FLEET.md).
+          GH_TOKEN: ${{ secrets.PIVOTAL_FLEET_TOKEN }}
+          # The write to this repo's fleet issue and its pin: this job's own token, scoped to issues: write above.
+          PIV_PUBLISH_TOKEN: ${{ github.token }}
+          PIV_OWNER: "__OWNER__"
+          PIV_FLEET_REPO: "__FLEET_REPO__"
+        run: python3 pivotal/gh-piv/gh-piv digest --owner "$PIV_OWNER" --publish "$PIV_FLEET_REPO"
