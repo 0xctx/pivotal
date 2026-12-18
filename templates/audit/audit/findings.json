@@ -1,0 +1,95 @@
+{
+ "version": 1,
+ "source": "fc70374e06f9e2b5a7a23eed0862505c837ef7e470d8d1624a8ea9a557f8c45a",
+ "chain": {
+  "name": "Base Sepolia",
+  "id": 84532,
+  "rpc": "https://sepolia.base.org",
+  "block": 73290586
+ },
+ "tools": {
+  "forge": "1.11.0",
+  "solc": "0.8.39",
+  "slither": "0.11.6"
+ },
+ "tests": {
+  "passed": 2,
+  "failed": 0,
+  "failing": []
+ },
+ "findings": [
+  {
+   "id": "S-reentrancy-eth-f8d39f47",
+   "tool": "slither",
+   "check": "reentrancy-eth",
+   "impact": "High",
+   "confidence": "Medium",
+   "file": "contracts/Vault.sol",
+   "lines": [
+    17,
+    23
+   ],
+   "description": "Reentrancy in Vault.withdraw(uint256) (contracts/Vault.sol#17-23): External calls: - (ok,None) = msg.sender.call{value: amount}() (contracts/Vault.sol#20) State variables written after the call(s): - balanceOf[msg.sender] = balance - amount (contracts/Vault.sol#22) Vault.balanceOf (contracts/Vault.s"
+  },
+  {
+   "id": "S-missing-zero-check-977e9ada",
+   "tool": "slither",
+   "check": "missing-zero-check",
+   "impact": "Low",
+   "confidence": "Medium",
+   "file": "contracts/Vault.sol",
+   "lines": [
+    32,
+    32
+   ],
+   "description": "Vault.setOwner(address).next (contracts/Vault.sol#32) lacks a zero-check on : - owner = next (contracts/Vault.sol#33)"
+  },
+  {
+   "id": "S-low-level-calls-5c41dd57",
+   "tool": "slither",
+   "check": "low-level-calls",
+   "impact": "Informational",
+   "confidence": "High",
+   "file": "contracts/Vault.sol",
+   "lines": [
+    17,
+    23
+   ],
+   "description": "Low level call in Vault.withdraw(uint256) (contracts/Vault.sol#17-23): - (ok,None) = msg.sender.call{value: amount}() (contracts/Vault.sol#20)"
+  },
+  {
+   "id": "S-low-level-calls-86dac459",
+   "tool": "slither",
+   "check": "low-level-calls",
+   "impact": "Informational",
+   "confidence": "High",
+   "file": "contracts/Vault.sol",
+   "lines": [
+    36,
+    40
+   ],
+   "description": "Low level call in Vault.sweep() (contracts/Vault.sol#36-40): - (ok,None) = owner.call{value: address(this).balance}() (contracts/Vault.sol#38)"
+  },
+  {
+   "id": "S-solc-version-4fd5d7d6",
+   "tool": "slither",
+   "check": "solc-version",
+   "impact": "Informational",
+   "confidence": "High",
+   "file": "contracts/Vault.sol",
+   "lines": [
+    3,
+    3
+   ],
+   "description": "Version constraint ^0.8.20 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html) - VerbatimInvalidDeduplication - FullInlinerNonExpressionSplitArgumentEvaluationOrder - MissingSideEffectsOnSelectorAccess. It is used by: - ^0.8.20 (contracts/Vault.sol#3)"
+  }
+ ],
+ "pocs": [
+  {
+   "id": "S-reentrancy-eth-f8d39f47",
+   "file": "test/poc/S-reentrancy-eth-f8d39f47.t.sol",
+   "status": "exploitable",
+   "where": "fork"
+  }
+ ]
+}

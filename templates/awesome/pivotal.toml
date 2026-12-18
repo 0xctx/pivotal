@@ -1,0 +1,43 @@
+# awesome-pivotal: a curated list that keeps itself current. Discovers repos made with Pivotal, lists them, shows them.
+# Every model you can name, and its secret: https://github.com/0xctx/pivotal/blob/main/docs/models.md
+version = 1
+
+# Models: "provider/model", or a list named under [models]. Add a secret per provider you use:
+# Agents build with an open model first, Cloudflare Workers AI's GLM-4.7-Flash (CLOUDFLARE_AI_API_KEY plus
+# CLOUDFLARE_ACCOUNT_ID; 10,000 free Neurons a day), then Gemini (GEMINI_API_KEY), and Gemini reviews: two makers when both are set.
+# One key of either is enough. Groq's free per-minute limit is too small for an agent's long requests
+# (https://github.com/0xctx/pivotal/blob/main/docs/omniroute.md#-free-tiers).
+# Only the suggestion agent uses a model.
+model = "coder"
+review = "checker"
+
+[models]
+coder = ["cloudflare-ai/@cf/zai-org/glm-4.7-flash", "gemini/gemini-3.8-flash"]  # an open model builds; see the comment above
+checker = ["gemini/gemini-3.8-flash", "groq/openai/gpt-oss-120b"]  # another maker reviews
+
+# Daily: find public repos with the topic made-with-pivotal and a pivotal.toml; rewrite the README's list of them.
+[jobs.discover]
+run = "python3 awesome/discover.py"
+every = "1d"
+net = "internet"
+writes = ["README.md", "data/showcase.json"]
+
+# After discovery, or when you merge a change to the list: rebuild the showcase site
+# (Settings > Pages > Source: GitHub Actions).
+[jobs.site]
+run = "python3 awesome/build.py"
+after = "discover"
+changes = ["README.md", "awesome/**"]
+pages = "_site"
+
+# A "Suggest a link" issue: the agent adds one entry to the right hand-picked section, as a pull request.
+# On your own issues the label `suggest` starts it; on someone else's, comment `/pivotal suggest`.
+# Your own suggestions merge on their own once checked and reviewed (a suggestion from anyone else never does).
+# A second model reviews each entry in a fresh session.
+[jobs.suggest]
+agent = "omp"
+issue = "suggest"
+skills = ["skills/list-editor"]
+writes = ["README.md"]
+verify = "python3 awesome/check.py"
+auto = { paths = ["README.md"], max_lines = 4, max_files = 1, per_day = 5 }

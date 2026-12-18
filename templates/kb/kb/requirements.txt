@@ -1,0 +1,5 @@
+# Tools the transcribe job installs on each run, pinned by version and sha256 (PyPI, read 2026-12-10).
+yt-dlp==2026.12.6 --hash=sha256:68889fa4cd4a5fc89487cd0c53bb7e33ec1ec8213df249604a6a6bb7adde1992
+yt-dlp-ejs==0.9.0 --hash=sha256:26645e3c6ef8cf9fe1ecd99fbbc56c4e2571ee00d0e405bf042b8ceeed55659b
+deno==2.9.9 --hash=sha256:f7ecb463b29d75a766566ef8cb70b1c0ca22985c99e6039fcf1155157eaf3cd1
+imageio-ffmpeg==0.8.2 --hash=sha256:4749aa8d7c46c0c194373e97d0dba0b8cee66cd1c4fcea84a91ac37d46f79dc1

@@ -1,0 +1,6 @@
+# The guestbook page's settings. Leave both empty and the page shows demo notes.
+# Supabase > Project Settings > API: the project URL and the publishable key. The publishable key is made to be put
+# in a web page; row level security decides what it may do (supabase.com/docs/guides/api/api-keys, read 2026-12-17).
+# Never put the secret key (sb_secret_...) here: the build refuses it.
+supabase_url = ""      # https://<project ref>.supabase.co
+publishable_key = ""   # sb_publishable_...

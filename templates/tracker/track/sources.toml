@@ -1,0 +1,85 @@
+# What this tracker follows. Each [[series]] is one chart. Add yours, or ask for one with the "Track something" issue.
+#
+# Three ways to read a number from a URL that answers with JSON (no key needed):
+#   value = "bitcoin.usd"         the number at this path (dots between keys, numbers for list positions)
+#   count = "data"                how many items the list at this path holds; `where` keeps only matching items
+#   sum = "data", field = "tvl"   the total of a number inside each item of a list ("" for a list at the top);
+#                                 top = 5 adds only the five largest; `where` works here too
+#   github_stars = "owner/repo"   shorthand for a repo's star count
+# Alerts (optional) show on the site and in its RSS feed (alerts.xml):
+#   alert = { above = 100000 }, { below = 10 }, or { change_pct = 5 } (a move of 5% since the last reading)
+
+[[series]]
+id = "openrouter-free-models"
+title = "Free AI models on OpenRouter"
+unit = "models"
+url = "https://openrouter.ai/api/v1/models"
+count = "data"
+where = { "pricing.prompt" = "0", "pricing.completion" = "0" }
+alert = { change_pct = 10 }
+
+[[series]]
+id = "openrouter-models"
+title = "All AI models on OpenRouter"
+unit = "models"
+url = "https://openrouter.ai/api/v1/models"
+count = "data"
+alert = { change_pct = 5 }
+
+# The onchain pulse, from DefiLlama's free API with no key (these three answered 200 on 2026-12-17; read its terms
+# before you rely on them): the dollar stablecoin supply, the value locked in the five largest chains, and what the
+# five top-earning protocols took in fees over 24 hours.
+[[series]]
+id = "stablecoin-supply"
+title = "USD stablecoins in circulation"
+unit = "USD"
+url = "https://stablecoins.llama.fi/stablecoins"
+sum = "peggedAssets"
+field = "circulating.peggedUSD"
+alert = { change_pct = 2 }
+
+[[series]]
+id = "top5-chain-tvl"
+title = "Value locked in the five largest chains"
+unit = "USD"
+url = "https://api.llama.fi/v2/chains"
+sum = ""
+field = "tvl"
+top = 5
+alert = { change_pct = 10 }
+
+[[series]]
+id = "top5-protocol-fees"
+title = "24 h fees of the five top-earning protocols"
+unit = "USD"
+url = "https://api.llama.fi/overview/fees?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true"
+sum = "protocols"
+field = "total24h"
+top = 5
+
+# The coding-agent star race: three charts side by side.
+[[series]]
+id = "claude-code-stars"
+title = "Claude Code stars"
+unit = "stars"
+github_stars = "anthropics/claude-code"
+
+[[series]]
+id = "codex-stars"
+title = "OpenAI Codex CLI stars"
+unit = "stars"
+github_stars = "openai/codex"
+
+[[series]]
+id = "gemini-cli-stars"
+title = "Gemini CLI stars"
+unit = "stars"
+github_stars = "google-gemini/gemini-cli"
+
+# This project itself: watch it grow. Point it at your own repo.
+[[series]]
+id = "pivotal-stars"
+title = "Pivotal stars"
+unit = "stars"
+github_stars = "0xctx/pivotal"
+alert = { change_pct = 25 }

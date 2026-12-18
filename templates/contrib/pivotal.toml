@@ -1,0 +1,29 @@
+# pivotal-contrib: AI-prepared fixes for other people's public repos, opened by you. Fill in the issue form with an
+# upstream repo and issue number; an agent fixes it on that repo's code, another maker's model reviews it, and the
+# branch goes to your own fork with a compare link. Nothing is posted upstream: you read the diff and open the PR.
+# Every model you can name, and its secret: https://github.com/0xctx/pivotal/blob/main/docs/models.md
+version = 1
+
+# The agent builds with an open model first, Cloudflare Workers AI's GLM-4.7-Flash (CLOUDFLARE_AI_API_KEY plus
+# CLOUDFLARE_ACCOUNT_ID), then Gemini (GEMINI_API_KEY); a second maker reviews. One key of either is enough.
+model = "coder"
+review = "checker"
+
+[models]
+coder = ["cloudflare-ai/@cf/zai-org/glm-4.7-flash", "gemini/gemini-3.8-flash"]
+checker = ["gemini/gemini-3.8-flash", "groq/openai/gpt-oss-120b"]
+
+# Work on an upstream issue. Needs a model key and CONTRIB_TOKEN (README). Starts when you (a writer here) open the
+# "Work on an upstream issue" form, or comment /pivotal on that issue. The plan checks the upstream issue is open and
+# unassigned and the repo is not archived, and pins the default branch's commit. The agent reads the project's
+# CONTRIBUTING, AGENTS.md and code of conduct first, and stops if they refuse AI-assisted contributions or the
+# project has an AI policy file at all.
+# At most per_week prepared fixes a week. The project's tests are not run here (the box has no network to install
+# their dependencies): the prepared description says so, and you run them before you open the pull request.
+[jobs.contrib]
+agent = "omp"
+issue = "contrib"
+target = "upstream"
+per_week = 3
+skills = ["skills/contrib"]
+writes = ["**"]

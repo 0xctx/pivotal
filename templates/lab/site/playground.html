@@ -1,0 +1,10 @@
+<form id="chat" class="play" autocomplete="off">
+<label>Endpoint <input id="url" type="url" placeholder="https://you--pivotal-gpu.modal.run" required></label>
+<label>Key <input id="key" type="password" placeholder="Kaggle: GPU_ENDPOINT_KEY. Modal: MODAL_PROXY_KEY.MODAL_PROXY_SECRET" required></label>
+<label>Message <textarea id="msg" rows="3" required></textarea></label>
+<button type="submit">Send</button>
+</form>
+<pre id="out" aria-live="polite"></pre>
+<p class="note">Nothing is saved: reload the page and the URL and key are gone. If the browser cannot reach your
+endpoint (a host may refuse a page's request), chat in the notebook instead:
+<a href="https://github.com/0xctx/pivotal-lab/blob/main/kaggle/try.ipynb">kaggle/try.ipynb</a>.</p>

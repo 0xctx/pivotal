@@ -1,0 +1,68 @@
+# pivotal-brain: a private second brain. Capture by issue, an agent files it in wiki/, linked pages archived to Kaggle.
+# Every model you can name, and its secret: https://github.com/0xctx/pivotal/blob/main/docs/models.md
+version = 1
+
+# Agents build with an open model first, Cloudflare Workers AI's GLM-4.7-Flash (CLOUDFLARE_AI_API_KEY plus
+# CLOUDFLARE_ACCOUNT_ID; 10,000 free Neurons a day), then Gemini (GEMINI_API_KEY), and Gemini reviews: two makers when both are set.
+# One key of either is enough. Gemini's free tier may use prompts to improve Google's products: for private notes,
+# read https://github.com/0xctx/pivotal/blob/main/docs/omniroute.md#-free-tiers before you choose.
+model = "coder"
+review = "checker"
+
+[models]
+coder = ["cloudflare-ai/@cf/zai-org/glm-4.7-flash", "gemini/gemini-3.8-flash"]
+checker = ["gemini/gemini-3.8-flash", "groq/openai/gpt-oss-120b"]
+
+# The private store for the text of pages you save: a private Kaggle dataset, created on the first write. Needs the
+# secret KAGGLE_API_TOKEN (kaggle.com > Settings > API > Generate New Token). Put your Kaggle username here.
+[store]
+kaggle = "your-kaggle-username/brain-store"
+
+# 1. Capture. Needs a model key. Open an issue with the "🧠 Capture" form (the GitHub app works on a phone), which adds
+#    the label `capture`. The agent files it: dated facts on the right people/, projects/ or ideas/ page, a line in
+#    wiki/log.md, links in wiki/links.md. It merges on its own when the change is small text under wiki/ and the
+#    checks pass, never a deletion (docs/security.md, "Auto-merge"); anything else waits for you.
+[jobs.file]
+agent = "omp"
+issue = "capture"
+skills = ["skills/filing"]
+writes = ["wiki/**"]
+verify = "python3 scripts/check_wiki.py"
+auto = { paths = ["wiki/**"], max_lines = 60, max_files = 6, per_day = 10 }
+
+# 2. Archive. Needs KAGGLE_API_TOKEN. Every 6 hours, the text of each new page in wiki/links.md goes to the private
+#    store, never to git.
+[jobs.snapshot]
+run = "python3 scripts/snapshot.py"
+every = "6h"
+net = "internet"
+store = "write"
+
+# 3. Weekly review. Needs a model key and KAGGLE_API_TOKEN. An agent reads the wiki and the saved pages and proposes
+#    links, merged duplicates and closed loops, as a pull request. It never merges on its own: it read text from the
+#    web, and that text could try to steer it.
+[jobs.review]
+agent = "omp"
+goal = "goals/review.md"
+every = "7d"
+skills = ["skills/filing"]
+writes = ["wiki/**"]
+verify = "python3 scripts/check_wiki.py"
+store = "read"
+
+# 4. Check-in. Needs a model key. Every day, TODAY.md: what is due this week, the open loops, what changed since
+#    yesterday, and one line from the model on what to do first.
+[jobs.checkin]
+run = "python3 scripts/checkin.py"
+every = "1d"
+net = "models"
+writes = ["TODAY.md"]
+
+# 5. A nudge on your phone. Needs the secret BRAIN_WEBHOOK, an ntfy topic URL (https://ntfy.sh/<a long random
+#    topic>). It sends only the link to TODAY.md, never what is in it: anyone who guesses an ntfy topic can read it.
+#    Remove the # on the lines below.
+# [jobs.ping]
+# run = "python3 scripts/ping.py"
+# after = "checkin"
+# net = "internet"
+# secrets = ["BRAIN_WEBHOOK"]

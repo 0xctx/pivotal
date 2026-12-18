@@ -1,0 +1,12 @@
+/* The guestbook page's own rules; colours and type come from pivotal.css. */
+main { max-width: 46rem; margin: 0 auto; padding: 0 1rem; }
+form { display: grid; gap: .4rem; }
+input, textarea { width: 100%; padding: .4rem; background: var(--bg); color: var(--fg); border: 1px solid var(--line); }
+button { justify-self: start; padding: .3rem .9rem; background: var(--panel); color: var(--green);
+  border: 1px solid var(--green); cursor: pointer; }
+button:hover { color: var(--amber); border-color: var(--amber); }
+.notes { list-style: none; margin: 0; padding: 0; }
+.notes li { padding: .6rem 0; border-bottom: 1px dashed var(--line); }
+.notes li:last-child { border-bottom: 0; }
+.notes strong { color: var(--amber); font-family: var(--mono); }
+.notes p { margin: .2rem 0 0; }

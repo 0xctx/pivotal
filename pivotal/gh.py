@@ -1,0 +1,134 @@
+"""A small GitHub REST client over urllib, for the token the workflow gives each job. Errors raise GHError."""
+
+import json
+import urllib.error
+import urllib.parse
+import urllib.request
+
+
+class GHError(RuntimeError):
+    def __init__(self, status: int, message: str):
+        super().__init__(f"GitHub API {status}: {message}")
+        self.status = status
+
+
+class GH:
+    def __init__(self, token: str, repo: str, api: str = "https://api.github.com"):
+        self.token, self.repo, self.api = token, repo, api.rstrip("/")
+
+    def call(self, method: str, path: str, body=None, ok=(200, 201, 202, 204)):
+        url = path if path.startswith("http") else f"{self.api}{path.replace('{repo}', self.repo)}"
+        req = urllib.request.Request(url, method=method, data=None if body is None else json.dumps(body).encode(),
+                                     headers={"authorization": f"Bearer {self.token}",
+                                              "accept": "application/vnd.github+json",
+                                              "x-github-api-version": "2022-11-28", "user-agent": "pivotal"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = r.read()
+                status = r.status
+        except urllib.error.HTTPError as e:
+            msg = e.read()[:300].decode(errors="replace")
+            if e.code in ok:
+                return None
+            raise GHError(e.code, msg) from None
+        if status not in ok:
+            raise GHError(status, "unexpected status")
+        return json.loads(data) if data else None
+
+    def permission(self, login: str) -> str:
+        """The login's permission on the repo (admin, maintain, write, triage, read, none)."""
+        q = urllib.parse.quote(login, safe="")
+        data = self.call("GET", f"/repos/{{repo}}/collaborators/{q}/permission")
+        return (data or {}).get("role_name") or (data or {}).get("permission") or "none"
+
+    def issue(self, number: int) -> dict:
+        return self.call("GET", f"/repos/{{repo}}/issues/{int(number)}")
+
+    def edited_after(self, number: int, since: str) -> bool:
+        """Whether the issue's title or body changed after the time given (ISO 8601). Raises when GitHub cannot say."""
+        owner, name = self.repo.split("/")
+        q = ("query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){issue(number:$n){lastEditedAt "
+             "timelineItems(itemTypes:[RENAMED_TITLE_EVENT],last:1){nodes{...on RenamedTitleEvent{createdAt}}}}}}")
+        data = self.call("POST", f"{self.api}/graphql", {"query": q, "variables": {"o": owner, "r": name, "n": int(number)}})
+        issue = (((data or {}).get("data") or {}).get("repository") or {}).get("issue")
+        if not isinstance(issue, dict):
+            raise GHError(0, "GitHub did not say when the issue was last edited")
+        times = [issue.get("lastEditedAt")] + [n.get("createdAt") for n in (issue.get("timelineItems") or {}).get("nodes", [])
+                                               if isinstance(n, dict)]
+        return any(isinstance(t, str) and t > since for t in times)
+
+    def comment(self, number: int, body: str) -> None:
+        self.call("POST", f"/repos/{{repo}}/issues/{int(number)}/comments", {"body": body})
+
+    def ensure_label(self, name: str, color: str = "5319e7") -> None:
+        try:
+            self.call("GET", f"/repos/{{repo}}/labels/{urllib.parse.quote(name)}")
+        except GHError as e:
+            if e.status != 404:
+                raise
+            self.call("POST", "/repos/{repo}/labels", {"name": name, "color": color,
+                                                       "description": "Started or reported by Pivotal"}, ok=(201, 422))
+
+    def find_issue(self, title: str, label: str) -> dict | None:
+        q = urllib.parse.urlencode({"labels": label, "state": "open", "per_page": 100})
+        for it in self.call("GET", f"/repos/{{repo}}/issues?{q}") or []:
+            if it.get("title") == title and "pull_request" not in it:
+                return it
+        return None
+
+    def open_issue(self, title: str, body: str, label: str) -> dict:
+        return self.call("POST", "/repos/{repo}/issues", {"title": title, "body": body, "labels": [label]})
+
+    def update_issue(self, number: int, body: str) -> None:
+        self.call("PATCH", f"/repos/{{repo}}/issues/{int(number)}", {"body": body})
+
+    def setting(self, path: str):
+        """A read of a repo settings endpoint, such as /repos/{repo}/pages."""
+        return self.call("GET", path)
+
+    def close_issue(self, number: int) -> None:
+        self.call("PATCH", f"/repos/{{repo}}/issues/{int(number)}", {"state": "closed"})
+
+    def pin(self, issue: dict) -> None:
+        """Pins an issue to the top of the Issues tab (GraphQL pinIssue; REST has no pin)."""
+        q = "mutation($i:ID!){pinIssue(input:{issueId:$i}){issue{number}}}"
+        data = self.call("POST", f"{self.api}/graphql", {"query": q, "variables": {"i": issue["node_id"]}})
+        if (data or {}).get("errors"):
+            raise GHError(0, str(data["errors"])[:200])
+
+    def last_deploy(self) -> dict | None:
+        """The newest github-pages deployment: {id, state (success, failure, error, ...), time}, or None."""
+        deps = self.call("GET", "/repos/{repo}/deployments?environment=github-pages&per_page=1") or []
+        if not deps:
+            return None
+        sts = self.call("GET", f"/repos/{{repo}}/deployments/{int(deps[0]['id'])}/statuses?per_page=1") or []
+        return {"id": int(deps[0]["id"]), "state": sts[0].get("state") if sts else "pending", "time": deps[0]["created_at"]}
+
+    def run_artifacts(self, run_id: str) -> list[dict]:
+        return (self.call("GET", f"/repos/{{repo}}/actions/runs/{int(run_id)}/artifacts?per_page=100") or {}).get(
+            "artifacts", [])
+
+    def delete_artifact(self, artifact_id: int) -> None:
+        self.call("DELETE", f"/repos/{{repo}}/actions/artifacts/{int(artifact_id)}")
+
+    def open_prs(self) -> list[dict]:
+        return self.call("GET", "/repos/{repo}/pulls?state=open&per_page=100") or []
+
+    def find_pr(self, head_branch: str) -> dict | None:
+        owner = self.repo.split("/")[0]
+        q = urllib.parse.urlencode({"head": f"{owner}:{head_branch}", "state": "open"})
+        prs = self.call("GET", f"/repos/{{repo}}/pulls?{q}") or []
+        return prs[0] if prs else None
+
+    def open_pr(self, head: str, base: str, title: str, body: str) -> dict:
+        return self.call("POST", "/repos/{repo}/pulls", {"head": head, "base": base, "title": title, "body": body})
+
+    def update_pr(self, number: int, body: str) -> None:
+        self.call("PATCH", f"/repos/{{repo}}/pulls/{int(number)}", {"body": body})
+
+    def merge(self, number: int, sha: str) -> None:
+        self.call("PUT", f"/repos/{{repo}}/pulls/{int(number)}/merge", {"sha": sha, "merge_method": "squash"})
+
+    def dispatch(self, workflow: str, ref: str, inputs: dict) -> None:
+        self.call("POST", f"/repos/{{repo}}/actions/workflows/{urllib.parse.quote(workflow)}/dispatches",
+                  {"ref": ref, "inputs": inputs})

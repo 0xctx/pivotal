@@ -1,0 +1,5 @@
+[
+ {"name": "demo", "message": "Demo note: fill in site.toml and notes come from your own Supabase project.", "created_at": "2026-12-17T10:00:00Z"},
+ {"name": "piv", "message": "Open a 💡 Idea issue and an agent writes the PRD for it.", "created_at": "2026-12-16T10:00:00Z"},
+ {"name": "<b>bold?</b>", "message": "Shown as text, never as HTML: this name stays <b>plain</b>.", "created_at": "2026-12-15T10:00:00Z"}
+]

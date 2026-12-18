@@ -1,0 +1,13 @@
+# The "Capture" form: anything worth remembering, from any device; the file agent puts it in the wiki.
+name: 🧠 Capture
+description: A note, a person, an idea or a link to remember. An AI agent files it in the wiki.
+title: "Capture: "
+labels: [capture]
+body:
+  - type: textarea
+    id: note
+    attributes:
+      label: What to remember
+      placeholder: "Met Sam at the meetup, works on drones. Send them the battery notes by Friday. https://example.com/post"
+    validations:
+      required: true

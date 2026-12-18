@@ -1,0 +1,30 @@
+/* The tracker's own rules on top of pivotal.css: range buttons, chart cards, one thin line per chart, tooltips. */
+header, main, footer { max-width: 1180px; margin-left: auto; margin-right: auto; }
+h1 { margin: 0; }
+.lead { color: var(--muted); max-width: 720px; }
+.ranges { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; margin: 1rem 0; }
+.ranges button, .foot button { border-color: var(--line); font-size: .85rem; padding: .25rem .8rem; }
+.ranges button.on { border-color: var(--cyan); color: var(--cyan); }
+.feed { margin-left: auto; font: .85rem var(--mono); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1rem; margin: 1rem 0 2rem; }
+.card { background: var(--panel); border: 1px solid var(--line); padding: .9rem 1rem; }
+.head h2 { font-size: .95rem; font-weight: normal; color: var(--muted); text-shadow: none; margin: 0; }
+.big { font: bold 1.9rem var(--mono); margin: .1rem 0 .4rem; }
+.delta { font-size: .95rem; margin-left: .6rem; font-weight: normal; color: var(--muted); }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; }
+line.rule { stroke: var(--line); stroke-width: 1; }
+.tick { fill: var(--muted); font: 11px var(--mono); }
+.line { fill: none; stroke: var(--cyan); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.dot { fill: var(--cyan); stroke: var(--panel); stroke-width: 2; }
+.cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.hit { fill: transparent; }
+.tip { position: absolute; top: 0; transform: translateX(-50%); background: var(--bg); border: 1px solid var(--line);
+  padding: .15rem .5rem; font: .8rem var(--mono); pointer-events: none; white-space: nowrap; }
+.empty { color: var(--muted); font-style: italic; padding: 2rem 0; text-align: center; }
+.foot { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; font-size: .85rem; margin: .4rem 0 0; }
+table.data { font: .85rem var(--mono); margin-top: .4rem; }
+table.data td, table.data th { padding: .15rem .3rem; }
+.note, .alerts { background: var(--panel); border: 1px solid var(--line); padding: .3rem 1rem .7rem; margin: 1rem 0; }
+.note h2, .alerts h2 { font-size: 1rem; }
+.alerts li { color: var(--amber); }

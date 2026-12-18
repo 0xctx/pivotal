@@ -1,0 +1,55 @@
+# The one workflow a Pivotal repo installs. It never changes when you add jobs: those live in pivotal.toml.
+name: pivotal
+
+on:
+  schedule:
+    # The tick: GitHub is asked for a run every hour (it may start one late or skip it); jobs whose `every` is due
+    # start. In a private repo each tick uses Actions minutes;
+    # "17 */6 * * *" ticks every 6 hours instead.
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Job to run now (empty = whatever is due)
+        type: string
+        required: false
+      issue:
+        description: Issue number, for an agent job started by hand
+        type: string
+        required: false
+      model:
+        description: Use this model for this run only (agent jobs)
+        type: string
+        required: false
+  push: # only pushes to the default branch start jobs (jobs with `changes`); the job's `if` skips the rest
+  issues:
+    types: [labeled]
+  issue_comment: # zizmor: ignore[dangerous-triggers] only /pivotal comments start a run, and plan checks the commenter can write
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+  pages: write
+  id-token: write
+  deployments: read # apply reads the last Pages deploy, to report one that failed
+
+jobs:
+  pivotal:
+    # Comments start a run only when they begin with /pivotal; the engine checks who wrote them.
+    if: >-
+      (github.event_name != 'issue_comment' || startsWith(github.event.comment.body, '/pivotal')) &&
+      (github.event_name != 'push' || github.ref_name == github.event.repository.default_branch)
+    # Set on the job, so a skipped comment never takes a place in the queue. Runs for one issue go one at a time;
+    # every other run (tick, Run workflow, chained jobs) shares one group, so two runs never take the same queue items.
+    # GitHub keeps one waiting run per group: a newer one replaces it, and the next tick picks up what was due.
+    concurrency:
+      group: pivotal-${{ github.event.issue.number && format('issue-{0}', github.event.issue.number) || 'repo' }}
+      cancel-in-progress: false
+    uses: 0xctx/pivotal/.github/workflows/engine.yml@PIVOTAL_ENGINE_SHA
+    with:
+      engine_repo: 0xctx/pivotal
+      engine_ref: PIVOTAL_ENGINE_SHA
+    secrets: inherit # zizmor: ignore[secrets-inherit] the engine passes each box only the secrets pivotal.toml names

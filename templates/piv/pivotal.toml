@@ -1,0 +1,80 @@
+# pivotal-piv: an idea becomes a one-problem PRD, then a planned build in tickets, each checked by validate.sh.
+# Every model you can name, and its secret: https://github.com/0xctx/pivotal/blob/main/docs/models.md
+version = 1
+
+# Two makers on purpose. An open model builds: Cloudflare Workers AI's GLM-4.7-Flash (Zhipu), on Cloudflare's free
+# daily allowance (secrets CLOUDFLARE_AI_API_KEY and CLOUDFLARE_ACCOUNT_ID). Gemini (Google) and GPT-OSS (OpenAI)
+# review and approve the plan (GEMINI_API_KEY; GROQ_API_KEY adds GPT-OSS). The piv job's cross = true refuses a
+# reviewer from the builder's maker.
+model = "builder"
+review = "checker"
+
+[models]
+builder = ["cloudflare-ai/@cf/zai-org/glm-4.7-flash"]
+# Your own GPU model first, with the same models after it as the fallback (docs/gpu.md; it needs a [gpu] table):
+# builder = ["gpu/qwen4-35b-a3b", "cloudflare-ai/@cf/zai-org/glm-4.7-flash"]
+checker = ["gemini/gemini-3.8-flash", "groq/openai/gpt-oss-120b"]
+
+# 1. Idea to PRD. Needs a model key. Open an issue with the "💡 Idea" form (it adds the label `prd`). The agent writes
+#    docs/prd/<issue>.md with the one-problem-prd skill: Who, The one problem, and Later for everything else. You
+#    edit and merge it, then label the issue `piv` to build it.
+[jobs.prd]
+agent = "omp"
+issue = "prd"
+skills = ["skills/prime", "skills/one-problem-prd"]
+writes = ["docs/prd/**"]
+verify = "python3 scripts/check_prd.py"
+
+# 2. PRD to code. Needs the model keys above. Label the issue `piv` (or comment /pivotal piv). The agent plans; a
+#    reviewer from another maker approves the plan; it is cut into up to 4 tickets, each its own issue, built side by
+#    side, each checked by scripts/validate.sh (lint, tests, build, SQL advice, a screenshot of the page) with no
+#    network, reviewed, and landed one at a time on one pull request for you to merge. The screenshot is linked
+#    from the pull request.
+[jobs.piv]
+agent = "omp"
+issue = "piv"
+cross = true
+plan = true      # tickets imply it; written out so you can see it
+tickets = 4
+rounds = 2
+timeout = 40
+image = "mcr.microsoft.com/playwright/python@sha256:3bf4f79ee1a783259b966e0b6f5ec2275c50090afdcb08b12bb4cc03d53396d0"  # v1.66.0-noble: Chromium for the screenshot
+skills = ["skills/prime", "skills/plan", "skills/validate"]
+writes = ["site/**", "tests/**", "docs/**", "db/migrations/**", "scripts/build.py"]
+verify = "sh scripts/validate.sh"
+
+# 3. The system learns. Needs a model key. Weekly, an agent reads the last runs (/task/history.json: statuses,
+#    rounds, verdicts) and proposes one small change to AGENTS.md or a skill, as a pull request. AGENTS.md is
+#    protected, so only you can merge it, and no job here may change scripts/validate.sh: nothing weakens its own check.
+[jobs.learn]
+agent = "omp"
+goal = "goals/learn.md"
+every = "7d"
+skills = ["skills/prime", "skills/learn"]
+writes = ["AGENTS.md", "skills/**"]
+verify = "python3 scripts/check_skills.py"
+
+# 4. No key needed. The guestbook page, published to GitHub Pages on the first push and whenever site/ changes.
+#    It shows demo notes until you fill in site.toml (Supabase below).
+[jobs.site]
+run = "python3 scripts/build.py"
+changes = ["site/**", "site.toml", "scripts/build.py"]
+pages = "_site"
+
+# 5. No secret: reads site.toml. Every 3 days, one real read of the guestbook so Supabase does not pause the
+#    project ("Free projects are paused after 1 week of inactivity", supabase.com/pricing, read 2026-12-17). Weekly would not do: GitHub starts scheduled runs hours late. Does nothing until
+#    site.toml names a project.
+[jobs.db-health]
+run = "python3 scripts/db_health.py"
+every = "3d"
+net = "internet"
+
+# 6. The database, changed by merging. Needs the secret DATABASE_URL: your Supabase project's connection string
+#    (Connect > Shared pooler, session mode, with your database password). Remove the # on the lines below. Each new file in db/migrations/ runs once,
+#    in name order, in one transaction, when you merge it. Pivotal never merges a .sql change on its own.
+# [jobs.migrate]
+# run = "sh db/migrate.sh"
+# image = "postgres@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8"  # 19.0-alpine
+# changes = ["db/migrations/**"]
+# secrets = ["DATABASE_URL"]
+# net = "internet"

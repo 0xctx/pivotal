@@ -1,0 +1,31 @@
+# The "suggest a link" form for the hand-picked sections. Repos made with Pivotal need no issue: add the topic.
+name: "✨ Suggest a link"
+description: A template, skill, MCP server or recipe for the hand-picked sections of the list.
+title: "Suggest: "
+labels: ["suggest"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Made something with Pivotal? You do not need this form: add the topic `made-with-pivotal` to your public repo,
+        and it is listed on the next daily run.
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+  - type: dropdown
+    id: section
+    attributes:
+      label: Section
+      options: [Templates, Skills for agents, MCP servers, Recipes, Start here]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What it is, in one sentence
+    validations:
+      required: true

@@ -1,0 +1,74 @@
+[
+ {
+  "repo": "0xctx/pivotal-starter",
+  "title": "🧪 Pivotal starter: every kind of automation, in one file",
+  "pitch": "Try Pivotal in five minutes.",
+  "site": "https://0xctx.github.io/pivotal-starter/"
+ },
+ {
+  "repo": "0xctx/pivotal-kb",
+  "title": "🎬 Pivotal KB: any YouTube channel becomes a searchable website with chat",
+  "pitch": "New videos are found, transcribed, summarized with quotes checked word for word, and published on their own.",
+  "site": "https://0xctx.github.io/pivotal-kb/"
+ },
+ {
+  "repo": "0xctx/pivotal-social",
+  "title": "📣 Pivotal social: scheduled posts you approve by merging",
+  "pitch": "An AI agent drafts tomorrow's post on a daily schedule. You approve it by merging the pull request. A script posts it to Bluesky on the first run on or after its date.",
+  "site": ""
+ },
+ {
+  "repo": "0xctx/pivotal-arcade",
+  "title": "👾 Pivotal Arcade: ask for a game in an issue, an AI builds it",
+  "pitch": "Ask for a game in a GitHub issue. An AI builds it. It goes live with your name on it.",
+  "site": "https://0xctx.github.io/pivotal-arcade/"
+ },
+ {
+  "repo": "0xctx/pivotal-tracker",
+  "title": "📈 Pivotal Tracker: the AI × Onchain pulse, and any number on the internet, charted for free",
+  "pitch": "Follow any number on the internet. Each scheduled run reads it, commits it to git, and charts it on a free website.",
+  "site": "https://0xctx.github.io/pivotal-tracker/"
+ },
+ {
+  "repo": "0xctx/awesome-pivotal",
+  "title": "Awesome Pivotal",
+  "pitch": "Repos that run themselves.",
+  "site": "https://0xctx.github.io/awesome-pivotal/"
+ },
+ {
+  "repo": "0xctx/pivotal-profile",
+  "title": "pivotal-profile",
+  "pitch": "A GitHub profile README that keeps itself up to date.",
+  "site": ""
+ },
+ {
+  "repo": "0xctx/pivotal-piv",
+  "title": "🧭 Pivotal piv: from an idea to a reviewed pull request, one problem at a time",
+  "pitch": "Write an idea in an issue. An AI agent turns it into a one-problem PRD.",
+  "site": "https://0xctx.github.io/pivotal-piv/"
+ },
+ {
+  "repo": "0xctx/pivotal-brain",
+  "title": "🧠 Pivotal brain: a private second brain that files itself",
+  "pitch": "Open an issue from your phone with anything worth remembering.",
+  "site": ""
+ },
+ {
+  "repo": "0xctx/pivotal-audit",
+  "title": "🛡 Pivotal audit: audit, fix and deploy smart contracts on Base Sepolia",
+  "pitch": "Learn the whole loop on Base's testnet, free and in the browser: Slither finds the flaws, an AI agent proves each real one with a Foundry test, you fix it, and a deploy you start goes to Base Sepolia only when no proven flaw is left.",
+  "site": "https://0xctx.github.io/pivotal-audit/"
+ },
+ {
+  "repo": "0xctx/pivotal-lab",
+  "title": "🔬 Pivotal lab: the newest open models on your own GPU, measured weekly",
+  "pitch": "Serve the newest open models on Modal's monthly credits or your Kaggle notebook GPU, measured by your repo itself and refreshed every week: a scout finds GGUF models on Hugging Face and proposes them by pull request, your own endpoint on Modal or Kaggle serves one, a bench measures it, and a site shows the catalog, the leaderboard and a playground.",
+  "site": "https://0xctx.github.io/pivotal-lab/"
+ },
+ {
+  "repo": "0xctx/pivotal-contrib",
+  "title": "🛠 Pivotal contrib: AI-prepared fixes for other people's repos, opened by you",
+  "pitch": "Name a public repo and one of its issues: an agent prepares the fix on that repo's code, a second model reviews it, and the branch lands on your fork.",
+  "site": ""
+ }
+]

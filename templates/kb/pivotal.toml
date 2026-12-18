@@ -1,0 +1,76 @@
+# A self-updating knowledge base from YouTube channels: find videos, transcribe, summarize, publish a site with chat.
+# Every model you can name, and its secret: https://github.com/0xctx/pivotal/blob/main/docs/models.md
+version = 1
+
+# Models: "provider/model", or a list named under [models]. Add a secret per provider you use:
+# GROQ_API_KEY is required: Whisper transcribes with it.
+# Agents build with an open model first, Cloudflare Workers AI's GLM-4.7-Flash (CLOUDFLARE_AI_API_KEY plus
+# CLOUDFLARE_ACCOUNT_ID; 10,000 free Neurons a day), then Gemini (GEMINI_API_KEY), and Gemini reviews: two makers when both are set.
+# One key of either is enough. Groq's free per-minute limit is too small for an agent's long requests
+# (https://github.com/0xctx/pivotal/blob/main/docs/omniroute.md#-free-tiers).
+model = "coder"
+review = "checker"
+
+[models]
+coder = ["cloudflare-ai/@cf/zai-org/glm-4.7-flash", "gemini/gemini-3.8-flash"]  # an open model builds; see the comment above
+checker = ["gemini/gemini-3.8-flash", "groq/openai/gpt-oss-120b"]  # another maker reviews
+# Take turns instead of trying in order: many separate calls drain each provider's free limit more slowly.
+spread = { models = ["groq/openai/gpt-oss-120b", "gemini/gemini-3.8-flash"], strategy = "round-robin" }
+
+# Raw transcripts are kept in a private Kaggle dataset, not in this repo. Make a Kaggle API token
+# (kaggle.com > Settings > API > Generate New Token), add it as the secret KAGGLE_API_TOKEN, and put your Kaggle
+# username below. The dataset is created, private, on the first transcription.
+[store]
+kaggle = "your-kaggle-username/kb-store"
+
+# Every 6 hours: new videos from kb/channels.txt and kb/backfill.txt join the queue.
+[jobs.feed]
+run = "cd kb/scripts && python3 feed.py"
+every = "6h"
+net = "internet"
+emits = "videos"
+store = "read"
+
+# Whenever videos wait: download audio, transcribe with Groq Whisper, keep raw/<id>.md in the store.
+[jobs.transcribe]
+run = "cd kb/scripts && python3 transcribe.py"
+takes = "videos"
+emits = "transcripts"
+batch = 4
+parallel = 2
+attempts = 4
+timeout = 90
+net = "internet"
+secrets = ["GROQ_API_KEY"]
+store = "write"
+
+# One model call per new transcript: summary, topics and checked quotes in kb/sources/<id>.md.
+# The calls are separate, so the models in `spread` take turns.
+[jobs.extract]
+run = "cd kb/scripts && python3 extract.py"
+model = "spread"
+takes = "transcripts"
+batch = 5
+net = "models"
+store = "read"
+writes = ["kb/sources/**"]
+
+# After new sources, or when you merge a change to the pages or the site: rebuild and publish the site
+# (Settings > Pages > Source: GitHub Actions).
+[jobs.site]
+run = "cd kb/scripts && python3 build_site.py"
+after = "extract"
+changes = ["kb/concepts/**", "kb/entities/**", "kb/index.md", "kb/site/**", "kb/site.txt"]
+pages = "_site"
+
+# Weekly: an agent grows the concept and entity pages from the sources, as a pull request you merge.
+[jobs.curate]
+agent = "omp"
+goal = "goals/curate.md"
+every = "7d"
+writes = ["kb/concepts/**", "kb/entities/**", "kb/index.md"]
+verify = "cd kb/scripts && python3 check.py"
+store = "read"
+timeout = 60
+# Let it merge on its own once you trust it (text files under kb/concepts only):
+# auto = { paths = ["kb/concepts/**"], max_lines = 400, max_files = 20, per_day = 1 }

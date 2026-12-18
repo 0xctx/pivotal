@@ -1,0 +1,15 @@
+/* The lab's look, on top of pivotal.css: a dark board with a green accent, the catalog table and the chat form. */
+:root { --bg: #070b09; --panel: #0f1713; --ink: #e4f5ec; --dim: #8fb3a2; --accent: #3ef0a0; }
+body { background: var(--bg); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.hero, main { max-width: 1040px; margin: 1.5rem auto; padding: 0 1rem; }
+.hero h1 { color: var(--accent); margin: 0 0 .5rem; }
+.lead, .note { color: var(--dim); line-height: 1.5; }
+table { width: 100%; border-collapse: collapse; background: var(--panel); }
+th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid #1d2a23; font-size: .85rem; }
+td b { color: var(--accent); font-size: .7rem; text-transform: uppercase; }
+.tag { border: 1px solid var(--dim); border-radius: 999px; padding: 0 .5rem; font-size: .7rem; color: var(--dim); }
+.play { display: grid; gap: .75rem; }
+.play input, .play textarea, select { width: 100%; background: var(--panel); color: var(--ink); border: 1px solid #2a3a32;
+  padding: .5rem; font: inherit; }
+.play button { justify-self: start; background: var(--accent); color: #04130b; border: 0; padding: .5rem 1.25rem; }
+#out { white-space: pre-wrap; background: var(--panel); padding: 1rem; min-height: 6rem; }

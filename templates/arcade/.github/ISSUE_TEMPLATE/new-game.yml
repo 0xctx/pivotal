@@ -1,0 +1,77 @@
+# The game request form: what anyone fills in to ask the Arcade for a game. Its answers steer the agent that builds it.
+name: "🕹️ Request a game"
+description: Describe a game. An AI builds it, the owner checks it, and it goes live with your name on it.
+title: "Game: "
+labels: ["game-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **How it works:** describe your game below. When the arcade's owner approves it, an AI agent
+        builds it in a sealed container, a test and a second model check it, and a pull request credits you.
+        After it is merged your game is live in the gallery, linked to your GitHub profile.
+
+        Ideas that work well: one screen, one goal, a simple rule that gets harder.
+        *"A snake that is a train and eats passengers"* · *"Pong, but the ball is a cat that dodges"* ·
+        *"Catch falling letters to spell words"* · *"A one-button rocket that must land on the moon"*
+  - type: textarea
+    id: idea
+    attributes:
+      label: Game idea
+      description: What do you do, how do you win or lose, and what makes it fun? Two or three sentences is plenty.
+      placeholder: Dodge asteroids in a tiny spaceship; collecting crystals makes you bigger, which makes dodging harder.
+    validations:
+      required: true
+  - type: dropdown
+    id: model
+    attributes:
+      label: Model
+      description: |
+        Which AI builds it. Each writes games its own way, so the same idea comes out different.
+        artist: careful, polished visuals · speedy: fast and punchy · wild: experimental, surprising
+      options:
+        - artist
+        - speedy
+        - wild
+      default: 0
+    validations:
+      required: true
+  - type: dropdown
+    id: style
+    attributes:
+      label: Style
+      description: The look. Your issue number and login shift the colours, so no two games look the same.
+      options:
+        - neon
+        - pixel
+        - paper
+        - pastel
+        - terminal
+        - surprise me
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: twist
+    attributes:
+      label: Twist
+      description: One rule that makes it yours.
+      placeholder: Gravity flips every 10 seconds
+    validations:
+      required: false
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Difficulty
+      options:
+        - chill
+        - normal
+        - brutal
+      default: 1
+  - type: input
+    id: remix
+    attributes:
+      label: Remix of
+      description: To remix a game, the folder name from its link (for example comet-dodge). Leave empty for a new game.
+    validations:
+      required: false

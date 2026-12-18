@@ -1,0 +1,50 @@
+# pivotal-lab: the newest open models on free GPUs (Modal and Kaggle), measured by this repo itself and refreshed
+# every week. The scout proposes models, the bench measures the one you serve, and the site shows both.
+# Serving, hosts and secrets: https://github.com/0xctx/pivotal/blob/main/docs/gpu.md
+version = 1
+
+# The bench talks to your own GPU model first; Gemini (GEMINI_API_KEY) answers when the GPU is down, and its rows are
+# marked fallback so the leaderboard never credits the wrong model. Change both lines when you serve another model.
+[models]
+lab = ["gpu/gpt-oss-20b", "gemini/gemini-3.8-flash"]
+
+# The model this lab serves, from models.json (any name in it). Keep only the hosts you set up and fill in yours:
+# Modal needs MODAL_TOKEN_ID, MODAL_TOKEN_SECRET, MODAL_PROXY_KEY and MODAL_PROXY_SECRET; Kaggle needs
+# KAGGLE_API_TOKEN, NGROK_AUTHTOKEN and GPU_ENDPOINT_KEY. The README walks through both.
+[gpu]
+model = "gpt-oss-20b"
+catalog = "models.json"
+hosts = ["modal", "kaggle"]
+wait = "8m"
+[gpu.modal]
+workspace = "your-modal-workspace"
+[gpu.kaggle]
+kernel = "your-kaggle-name/pivotal-gpu"
+url = "https://your-name.ngrok-free.app"
+
+# 1. Scout. No key. Weekly: new GGUF models from Hugging Face's keyless API, official labs and community variants
+#    (labelled), each pinned by revision, size and sha256 and sized to a free GPU. Always a pull request you read:
+#    new weights are a code-like change. scout/last.md lists what it added and what it skipped and why.
+[jobs.scout]
+run = "python3 scripts/scout.py"
+every = "7d"
+net = "internet"
+writes = ["models.json", "scout/**"]
+to = "pr"
+
+# 2. Bench. Needs the GPU secrets (and GEMINI_API_KEY for the fallback). Weekly, or Run workflow, job: bench. Four
+#    fixed prompts (chat, a tool call, a 16k-token context, a code edit) to the served model; numbers only.
+[jobs.bench]
+run = "python3 scripts/bench.py"
+every = "7d"
+net = "models"
+model = "lab"
+writes = ["bench/results.json"]
+
+# 3. The site on GitHub Pages (Settings > Pages > Source: GitHub Actions). No key. The catalog, the leaderboard and
+#    a playground that chats with your endpoint from the browser.
+[jobs.site]
+run = "python3 scripts/build_site.py"
+after = "bench"
+changes = ["models.json", "bench/**", "site/**", "scripts/build_site.py"]
+pages = "_site"

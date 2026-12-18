@@ -1,0 +1,32 @@
+# The engine runs on itself: this repo's pivotal.toml, through the engine.yml of the same commit (no SHA to bump).
+name: pivotal
+
+on:
+  schedule:
+    # The tick: jobs whose `every` is due start. The pins job runs every 7 days.
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Job to run now (empty = whatever is due)
+        type: string
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+  pages: write
+  id-token: write
+
+jobs:
+  pivotal:
+    concurrency:
+      group: pivotal-repo
+      cancel-in-progress: false
+    uses: ./.github/workflows/engine.yml # zizmor: ignore[self-repository] the ./ path actionlint 1.7.12 checks; same commit either way
+    with:
+      engine_repo: ${{ github.repository }}
+      engine_ref: ${{ github.sha }}
+    secrets: inherit # zizmor: ignore[secrets-inherit] the engine passes each box only the secrets pivotal.toml names

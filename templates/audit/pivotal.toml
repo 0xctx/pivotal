@@ -1,0 +1,65 @@
+# pivotal-audit: audit, fix and deploy Solidity on Base Sepolia, Base's testnet. Slither finds, an agent triages and
+# proves, you fix, and a deploy you start goes out only when the audit finds no proven flaw.
+# Every model you can name, and its secret: https://github.com/0xctx/pivotal/blob/main/docs/models.md
+version = 1
+
+# Agents build with an open model first, Cloudflare Workers AI's GLM-4.7-Flash (CLOUDFLARE_AI_API_KEY plus
+# CLOUDFLARE_ACCOUNT_ID; 10,000 free Neurons a day), then Gemini (GEMINI_API_KEY), and Gemini reviews: two makers when both are set.
+# One key of either is enough.
+model = "coder"
+review = "checker"
+
+[models]
+coder = ["cloudflare-ai/@cf/zai-org/glm-4.7-flash", "gemini/gemini-3.8-flash"]
+# Your own GPU model first, with the same models after it as the fallback (docs/gpu.md; it needs a [gpu] table):
+# coder = ["gpu/qwen4-35b-a3b", "cloudflare-ai/@cf/zai-org/glm-4.7-flash", "gemini/gemini-3.8-flash"]
+checker = ["gemini/gemini-3.8-flash", "groq/openai/gpt-oss-120b"]
+
+# 1. Scan. No key. Weekly and on every change to the contracts or tests: forge build, forge test, Slither, and the
+#    PoCs in test/poc/ on a fork of Base Sepolia. forge and solc are downloaded and checked against their sha256 in
+#    scripts/scan.py. Writes audit/findings.json and audit/report.md to main.
+[jobs.scan]
+run = "python3 scripts/scan.py"
+image = "ghcr.io/crytic/slither@sha256:89d4127ec3bfeba9725a863c58dd96b01781ff73737871dd3b07606ebc4cf16b"  # 0.11.6
+changes = ["contracts/**", "test/**", "foundry.toml"]
+every = "7d"
+net = "internet"
+writes = ["audit/findings.json", "audit/report.md"]
+
+# 2. Triage. Needs a model key. After each scan, an agent marks every new finding real or false positive with a
+#    severity and the reason, writes a PoC for each real one, and looks for flaws Slither missed. Always a pull
+#    request you merge; the next scan proves the PoCs (the check here cannot run Solidity: it has no network).
+[jobs.auditor]
+agent = "omp"
+after = "scan"
+goal = "goals/audit.md"
+skills = ["skills/audit"]
+writes = ["audit/notes/**", "test/poc/**"]
+verify = "python3 scripts/check_audit.py"
+
+# 3. Fix. Needs a model key. Open a "🩹 Fix" issue (the site's "ask for a fix" link fills it in): the agent patches
+#    contracts/ so the finding's PoC stops proving the flaw. A pull request you merge; the next scan shows it fixed.
+[jobs.fix]
+agent = "omp"
+issue = "fix"
+skills = ["skills/audit"]
+writes = ["contracts/**"]
+verify = "python3 scripts/check_audit.py"
+
+# 4. The report site on GitHub Pages. No key. After each scan and each deploy, and when a note or the site changes.
+[jobs.site]
+run = "python3 scripts/build_site.py"
+after = ["scan", "deploy"]
+changes = ["audit/**", "contracts/**", "scripts/build_site.py", "site/**"]
+pages = "_site"
+
+# 5. Deploy to Base Sepolia. Needs the secret BASE_SEPOLIA_PRIVATE_KEY: a key you made for testnets only, funded from a
+#    faucet (the README's tutorial). Starts only when you run it (Actions > pivotal > Run workflow, job deploy). It
+#    refuses any chain but Base Sepolia, an audit older than contracts/, and any PoC that still proves a flaw.
+#    Writes deployments/base-sepolia.json; the site job then shows it on the report with a Basescan link.
+[jobs.deploy]
+run = "python3 scripts/deploy.py"
+image = "ghcr.io/crytic/slither@sha256:89d4127ec3bfeba9725a863c58dd96b01781ff73737871dd3b07606ebc4cf16b"  # 0.11.6
+net = "internet"
+secrets = ["BASE_SEPOLIA_PRIVATE_KEY"]
+writes = ["deployments/base-sepolia.json"]

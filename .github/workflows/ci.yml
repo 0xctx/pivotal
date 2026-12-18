@@ -1,0 +1,47 @@
+# This repo's own CI: the landing gate, then the docker tests (real boxes, gate and pinned omp; the stub replaces OmniRoute).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m venv .venv && .venv/bin/pip install -q actionlint-py==1.7.12.25 zizmor==1.31.1 ruff==0.17.6
+      - run: python3 tools/check.py
+
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the pinned omp binary and check its sha256
+        run: |
+          python3 - <<'EOF'
+          import hashlib, json, os, urllib.request
+          pin = json.load(open("data/pins.json"))["omp"]
+          d = os.path.join(os.environ["RUNNER_TEMP"], "agents", f"omp-{pin['version']}")
+          os.makedirs(d)
+          urllib.request.urlretrieve(pin["url"], os.path.join(d, "omp"))
+          assert hashlib.sha256(open(os.path.join(d, "omp"), "rb").read()).hexdigest() == pin["sha256"]
+          os.chmod(os.path.join(d, "omp"), 0o755)
+          EOF
+      - run: docker pull -q "$(python3 -c 'import json;print(json.load(open("data/pins.json"))["box"]["image"])')"
+      - env:
+          PIVOTAL_DOCKER_TESTS: "1"
+        run: PIVOTAL_TEST_AGENT_CACHE="$RUNNER_TEMP/agents" python3 -m unittest discover -s test -p "test_e2e.py" -v

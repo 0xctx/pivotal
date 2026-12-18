@@ -1,0 +1,31 @@
+# The "Work on an upstream issue" form: two plain fields, so no link or reference reaches the upstream issue.
+name: 🛠 Work on an upstream issue
+description: An agent prepares a fix on your fork. You read it and open the pull request yourself.
+title: "Upstream fix"
+labels: [contrib]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Type the repository and the number as plain text, not a link: a link here would show on the upstream issue.
+  - type: input
+    id: repo
+    attributes:
+      label: Upstream repository
+      description: owner/name, such as someone/tool. Fork it first, keeping its name.
+      placeholder: someone/tool
+    validations:
+      required: true
+  - type: input
+    id: number
+    attributes:
+      label: Upstream issue number
+      description: Only the number, such as 42.
+      placeholder: "42"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything the fix must keep or avoid. Optional.

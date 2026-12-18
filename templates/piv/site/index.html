@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src {{connect}}; base-uri 'none'; form-action 'none'">
+<title>Guestbook · pivotal-piv</title>
+<link rel="stylesheet" href="pivotal.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body><header class="pv-top"><span class="badge">⚡ runs itself</span>
+<a href="https://github.com/0xctx/pivotal-piv">source</a></header>
+<main>
+<h1 id="guestbook">📖 Guestbook</h1>
+<p>Leave a note for the next visitor. This page is where pivotal-piv's agents work: each change starts as a
+one-problem PRD, is planned, built in tickets and checked with no network, and goes live only when a person merges it.</p>
+<section class="frame" data-title="sign">
+<form id="sign">
+<label for="name">Name</label>
+<input id="name" maxlength="40" required autocomplete="off">
+<label for="message">Note</label>
+<textarea id="message" maxlength="280" rows="3" required></textarea>
+<button type="submit">Sign the book</button>
+<p id="status" class="muted" role="status"></p>
+</form>
+</section>
+<section class="frame" data-title="notes">
+<ul id="rows" class="notes"></ul>
+</section>
+</main>
+<footer class="pv-foot"><span>made with Pivotal · <a href="https://github.com/0xctx/pivotal">⭐ 0xctx/pivotal</a></span>
+<span>Notes live in your own Supabase project; this page only shows them as text.</span></footer>
+<script type="module" src="app.js"></script></body></html>

@@ -1,0 +1,12 @@
+# Foundry settings: Solidity in contracts/, tests in test/, Base's EVM rules, and the public Base Sepolia RPC for forks.
+[profile.default]
+src = "contracts"
+test = "test"
+out = "out"
+libs = []
+ffi = false
+# Base runs its own upgrades; this makes local tests follow Base's rules (Foundry 1.9.0 and later).
+hardfork = "base:Denim"
+
+[rpc_endpoints]
+base_sepolia = "https://sepolia.base.org"

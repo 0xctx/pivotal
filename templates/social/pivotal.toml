@@ -1,0 +1,41 @@
+# Scheduled social posts: an agent drafts, you approve by merging its pull request, a script posts what you merged.
+# Every model you can name, and its secret: https://github.com/0xctx/pivotal/blob/main/docs/models.md
+version = 1
+
+# Models: "provider/model", or a list named under [models]. Add a secret per provider you use:
+# Agents build with an open model first, Cloudflare Workers AI's GLM-4.7-Flash (CLOUDFLARE_AI_API_KEY plus
+# CLOUDFLARE_ACCOUNT_ID; 10,000 free Neurons a day), then Gemini (GEMINI_API_KEY), and Gemini reviews: two makers when both are set.
+# One key of either is enough. Groq's free per-minute limit is too small for an agent's long requests
+# (https://github.com/0xctx/pivotal/blob/main/docs/omniroute.md#-free-tiers).
+# A list skips providers without a key.
+model = "coder"
+review = "checker"
+
+[models]
+coder = ["cloudflare-ai/@cf/zai-org/glm-4.7-flash", "gemini/gemini-3.8-flash"]  # an open model builds; see the comment above
+checker = ["gemini/gemini-3.8-flash", "groq/openai/gpt-oss-120b"]  # another maker reviews
+
+# Daily: draft tomorrow's post with the posting skill. It arrives as a pull request; merging it is your approval.
+[jobs.draft]
+agent = "omp"
+goal = "goals/draft.md"
+every = "1d"
+skills = ["skills/posting"]
+writes = ["posts/drafts/**"]
+verify = "python3 scripts/check_post.py"
+
+# Hourly: post the oldest merged draft that is due and not posted yet (Bluesky), and record it in posts/sent/.
+# One per run, so a failed call never loses the record of a post that went out.
+[jobs.post]
+run = "python3 scripts/post.py"
+every = "1h"
+net = "internet"
+secrets = ["BLUESKY_HANDLE", "BLUESKY_APP_PASSWORD"]
+writes = ["posts/sent/**"]
+
+# A command-line tool in its own container, pinned by digest, feeding the drafts. Replace the image with yours:
+# [jobs.facts]
+# run = "your-cli --today > posts/facts.txt"
+# image = "ghcr.io/you/your-cli@sha256:<64 hex digits>"
+# every = "1d"
+# writes = ["posts/facts.txt"]

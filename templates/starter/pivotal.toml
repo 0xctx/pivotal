@@ -1,0 +1,145 @@
+# What this repo automates. Edit it in the browser; the workflow reads it on every run. Reference: PIVOTAL.md.
+version = 1
+
+# ── Models ──────────────────────────────────────────────────────────────────────────────────────────────────────
+# Name a model as "provider/model" (OmniRoute's ids), or a list you define under [models] below.
+# Each provider needs a secret named after it: groq/... → GROQ_API_KEY, gemini/... → GEMINI_API_KEY,
+# cloudflare-ai/... → CLOUDFLARE_AI_API_KEY plus CLOUDFLARE_ACCOUNT_ID (free daily on your Cloudflare account).
+# One is enough to start; a list skips providers you have no key for.
+# Agents build with an open model first, Cloudflare Workers AI's GLM-4.7-Flash (CLOUDFLARE_AI_API_KEY plus
+# CLOUDFLARE_ACCOUNT_ID; 10,000 free Neurons a day), then Gemini (GEMINI_API_KEY), and Gemini reviews: two makers when both are set.
+# One key of either is enough. Groq's free per-minute limit is too small for an agent's long requests
+# (https://github.com/0xctx/pivotal/blob/main/docs/omniroute.md#-free-tiers).
+# Every model you can name: https://github.com/0xctx/pivotal/blob/main/docs/models.md
+model = "coder"     # writes the change in agent jobs, and is $PIVOTAL_MODEL for scripts
+review = "checker"  # reads each change before it becomes a pull request
+
+[models]
+# Your own names for model lists. The first model is tried first; when it fails or hits a limit, the next one.
+coder = ["cloudflare-ai/@cf/zai-org/glm-4.7-flash", "gemini/gemini-3.8-flash", "groq/openai/gpt-oss-120b"]
+checker = ["gemini/gemini-3.8-flash", "groq/openai/gpt-oss-120b"]  # another maker reviews
+# For a script that makes many separate calls, let the models take turns so each free limit lasts longer:
+# spread = { models = ["groq/openai/gpt-oss-120b", "gemini/gemini-3.8-flash"], strategy = "round-robin" }
+# Hitting a limit? Add another provider to the list, not a second key for the same one (docs/models.md).
+
+# Your own GPU model, free: an open model on Modal's monthly credits or Kaggle's free GPU, tried first, with the
+# lists above as the fallback (https://github.com/0xctx/pivotal/blob/main/docs/gpu.md). To turn it on, replace the
+# coder line above with the first line below, then uncomment [gpu] and keep only the hosts you set up.
+# coder = ["gpu/gpt-oss-20b", "cloudflare-ai/@cf/zai-org/glm-4.7-flash", "gemini/gemini-3.8-flash"]
+# [gpu]
+# model = "gpt-oss-20b"   # or qwen4-35b-a3b, laguna-xs-2.1, gemma-4-26b-a4b, glm-4.7-flash, ... (docs/gpu.md)
+# hosts = ["modal", "kaggle"]
+# wait = "8m"
+# [gpu.modal]
+# workspace = "your-modal-workspace"
+# [gpu.kaggle]
+# kernel = "your-kaggle-name/pivotal-gpu"
+# url = "https://your-name.ngrok-free.app"
+
+# ── Jobs ────────────────────────────────────────────────────────────────────────────────────────────────────────
+# The first three need no key and run on your copy's first push: hello, stats, and the README as a web page (7).
+# 1. No secret needed. Runs on the first push and whenever pivotal.toml changes, or Run workflow, job: hello.
+#    Commits status/hello.txt.
+[jobs.hello]
+run = "mkdir -p status && date -u '+hello from pivotal at %Y-%m-%dT%H:%MZ' > status/hello.txt"
+changes = ["pivotal.toml"]
+writes = ["status/**"]
+
+# 1b. No secret, no network: counts this repo's files and lines into status/stats.md, daily and after each merge.
+[jobs.stats]
+run = "python3 scripts/stats.py"
+every = "1d"
+changes = ["**"]
+writes = ["status/**"]
+
+# 2. A script that asks a model, every day. Needs one model key. Commits status/idea.md.
+[jobs.daily-idea]
+run = "mkdir -p status && python3 scripts/ask.py 'One small, concrete idea to improve this repo, in two sentences.' > status/idea.md"
+every = "1d"
+net = "models"      # the script reaches the models and nothing else
+writes = ["status/**"]
+
+# 3. An agent with a standing goal. Needs one model key. Run workflow, job: hello-agent. Opens a pull request.
+[jobs.hello-agent]
+agent = "omp"
+goal = "goals/hello.md"
+writes = ["docs/**"]
+verify = "test -s docs/hello.md"   # must pass, with no network and no secrets, before the PR opens
+
+# 4. The factory. Needs one model key. Label an issue `pivotal`, or comment /pivotal factory on any issue, and get a
+#    reviewed pull request. For big work planned into tickets, see https://github.com/0xctx/pivotal-piv
+[jobs.factory]
+agent = "omp"
+issue = "pivotal"
+writes = ["**"]
+verify = "python3 -m unittest discover -s tests"
+rounds = 3                          # build, verify and review up to 3 times before giving up
+# plan = true                       # plan first (with rounds = 2, to fit the run): a reviewer approves the plan
+skills = ["skills/house-rules"]     # instructions the agent loads: a folder with a SKILL.md
+mcp = [
+  # A remote MCP server, reached through the gate (the agent's box itself has no internet): current library docs.
+  { name = "docs", url = "https://mcp.context7.com/mcp" },
+  # An MCP server installed from npm for the agent, pinned to an exact version, run inside its box.
+  { name = "think", npm = "@modelcontextprotocol/server-sequential-thinking@2.2.1" },
+]
+# Opt in to merges without you, only for text files under these paths (PIVOTAL.md, "Auto-merge"):
+# auto = { paths = ["docs/**"], max_lines = 200, max_files = 10, per_day = 3 }
+
+# 5. Describe a new job in plain English and get it as a pull request. Needs one model key. Open an issue with the "New automation" form (it
+# adds the label `automate`), or comment `/pivotal automate` on any issue. The agent edits pivotal.toml and adds any
+# script it needs; Pivotal's own checker must accept the result before it is reviewed. You merge it.
+[jobs.automate]
+agent = "omp"
+issue = "automate"
+skills = ["skills/pivotal-author"]
+writes = ["pivotal.toml", "scripts/**", "goals/**", "skills/**"]
+verify = "python3 -I /engine/pivotal/cli.py check /work"
+
+# 6. All Claude, no OmniRoute: Claude Code builds with Haiku and Claude Code reviews with Sonnet, both on your Claude
+#    plan. Needs the secret CLAUDE_CODE_OAUTH_TOKEN (run `claude setup-token` on your computer and paste what it
+#    prints), or ANTHROPIC_API_KEY to pay per use, then Run workflow, job: claude-hello. Mix freely instead:
+#    drop the two reviewer lines to review with `checker` through OmniRoute, or give an omp job reviewer = "claude".
+#    The reviewer is a fresh Claude Code session: it sees only the goal, the change and the test result.
+#    Whether unattended use fits your plan's terms is for you to check.
+[jobs.claude-hello]
+agent = "claude"
+model = "claude-haiku-5-5"
+reviewer = "claude"
+review = "claude-sonnet-5-5"
+goal = "goals/hello.md"
+writes = ["docs/**"]
+verify = "test -s docs/hello.md"
+
+# 7. Any tool in its own container image, pinned by digest: pandoc turns this README into a web page, published
+#    to GitHub Pages (Settings > Pages > Source: GitHub Actions). Reruns on its own whenever README.md changes.
+#    Raw HTML in the README shows as text, and the page may run no script. site/readme.html is the page around it;
+#    --columns 100000 stops pandoc writing table widths as inline style, which the page's CSP would refuse.
+[jobs.readme-site]
+run = '''mkdir -p _site && pandoc README.md -f markdown-raw_html-raw_attribute -s --columns 100000 \
+  --template site/readme.html -M title=README -o _site/index.html'''
+image = "pandoc/core@sha256:bfca0ecc070ece31b6f56ba668446ab2dc9c973047eebb57b4d0710de8b91d0b"  # 3.9.0.2-alpine
+changes = ["README.md", "site/readme.html"]
+pages = "_site"
+
+# 8. The same page on Cloudflare Workers, free, at https://pivotal-readme.<your-subdomain>.workers.dev, or your own
+#    domain with domain = "www.example.com" (its DNS must be on Cloudflare). Needs the secrets CLOUDFLARE_API_TOKEN (a
+#    token from the "Edit Cloudflare Workers" template) and CLOUDFLARE_ACCOUNT_ID, then Run workflow, job:
+#    readme-cloudflare. The script never sees the token: the engine uploads the built folder from its own box.
+[jobs.readme-cloudflare]
+run = '''mkdir -p _cf && pandoc README.md -f markdown-raw_html-raw_attribute -s --columns 100000 \
+  --template site/readme.html -M title=README -o _cf/index.html'''
+image = "pandoc/core@sha256:bfca0ecc070ece31b6f56ba668446ab2dc9c973047eebb57b4d0710de8b91d0b"
+pages = "_cf"
+cloudflare = { name = "pivotal-readme" }
+
+# 9. A database you change by merging: any PostgreSQL (Supabase, Aiven, your own). Needs the secret DATABASE_URL, its
+#    connection string (where to find it: docs/guide.md#-any-postgresql). Remove the # on the lines below. Each new file in
+#    db/migrations/ runs once, in name order, in one transaction, when you merge it; db/migrate.sh refuses psql
+#    commands (lines starting with \) and a file changed after it ran. Your merge is the review: read the SQL first.
+#    Pivotal never merges a .sql change on its own (auto-merge takes text files only). Only this box gets the secret.
+# [jobs.migrate]
+# run = "sh db/migrate.sh"
+# image = "postgres@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8"  # 19.0-alpine
+# changes = ["db/migrations/**"]
+# secrets = ["DATABASE_URL"]
+# net = "internet"

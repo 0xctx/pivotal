@@ -1,0 +1,11 @@
+{
+  "title": "Comet Dodge",
+  "by": "pivotal",
+  "issue": 0,
+  "model": "hand-made",
+  "style": "neon",
+  "twist": "stars are worth ten points",
+  "about": "The demo game: slide left and right, dodge the falling comets and grab the stars. Every other game here was requested in an issue.",
+  "controls": "Left and right arrows (or the buttons) to move",
+  "remix_of": ""
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pivotal: your GitHub repo, on autopilot</title>
+<meta name="description" content="Run AI agents, scheduled scripts, job queues and self-updating websites from one small file, on free GitHub Actions.">
+<meta property="og:title" content="Pivotal: your GitHub repo, on autopilot">
+<meta property="og:description" content="Run AI agents, scheduled scripts, job queues and self-updating websites from one small file, on free GitHub Actions.">
+<link rel="stylesheet" href="pivotal.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="pv-top"><span class="badge">⚡ runs itself</span><span><a href="#">home</a> · <a id="dash-link" href="#dashboard">your dashboard</a> · <a href="https://github.com/0xctx/pivotal">source</a></span></header>
+<section id="home">
+<pre class="ansi" role="img" aria-label="Pivotal">
+██████  ██ ██    ██  ██████  ████████  █████  ██
+██   ██ ██ ██    ██ ██    ██    ██    ██   ██ ██
+██████  ██ ██    ██ ██    ██    ██    ███████ ██
+██      ██  ██  ██  ██    ██    ██    ██   ██ ██
+██      ██   ████    ██████     ██    ██   ██ ███████</pre>
+<p class="hero">Your GitHub repo, on autopilot. Run AI agents, scheduled scripts, job queues and self-updating websites
+from one small file, <code>pivotal.toml</code>, on free GitHub Actions. No server, no database. Label an issue, get a
+reviewed pull request.</p>
+<p class="cta"><a class="button" href="https://github.com/0xctx/pivotal-starter/generate">Use the starter</a>
+<a class="button ghost" href="https://github.com/0xctx/pivotal/blob/main/docs/guide.md">Read the guide</a>
+<a class="button ghost" href="https://github.com/0xctx/pivotal">⭐ 0xctx/pivotal</a></p>
+<h2>The wall</h2>
+<p class="small">Every template, live: each tile reads that repo's public <code>summary.json</code> from its
+<code>pivotal-data</code> branch as you load this page.</p>
+<ul id="wall" class="wall"></ul>
+</section>
+<section id="dashboard" hidden>
+<h1>Your dashboard</h1>
+<form id="add"><input id="repo" placeholder="owner/repo" autocomplete="off"><button>Add</button>
+<button id="refresh" type="button">Refresh</button></form>
+<p class="small">Your repo list lives in this page's address (bookmark it). For private repos, paste a fine-grained
+token with Contents: read on those repos; it stays in this tab's memory only.</p>
+<input id="token" type="password" placeholder="Token for private repos (optional)" autocomplete="off">
+<h2>Needs you</h2>
+<ul id="needs"></ul>
+<h2>Repos</h2>
+<ul id="repos" class="wall"></ul>
+</section>
+<footer class="pv-foot"><span>made with Pivotal</span><a href="https://github.com/0xctx/pivotal">⭐ 0xctx/pivotal</a></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

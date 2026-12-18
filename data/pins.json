@@ -1,0 +1,76 @@
+{
+ "_job": "Every pinned thing the engine downloads or runs, with its source. The GitHub Actions the workflows use are pinned by commit SHA in .github/workflows/ and templates/workflow/; docs and tests read both.",
+ "omp": {
+  "version": "19.7.1",
+  "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.7.1/omp-linux-x64",
+  "sha256": "1089af270361ddbd299e1a0720dc5c428cf237529cc991af968eb3c83f930f1d",
+  "source": "SHA256SUMS.txt of the v19.7.1 release, matched by download 2026-12-17"
+ },
+ "claude": {
+  "version": "2.1.351",
+  "url": "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.351.tgz",
+  "sha256": "cd0db30fadf476d6503c0d0adeadd91bb2134b55c4ced9889f605410dba38fae",
+  "member": "package/claude",
+  "source": "npm pack of @anthropic-ai/claude-code-linux-x64@2.1.351, sha256 taken 2026-12-17; its sha512 matches the registry's integrity"
+ },
+ "router": {
+  "image": "cheaperinference/omniroute@sha256:b0cd40ffb2e86e392191585ee06674bf9cbe51b92069b273b00395e75c04ab4d",
+  "version": "3.8.55",
+  "port": 20128,
+  "source": "docker buildx imagetools inspect cheaperinference/omniroute:3.8.55, 2026-12-10. The 3.8.55 tag was rebuilt on 2026-12-14 (their run 49213481588) and now names another digest; this digest is kept and still resolves (checked 2026-12-17)"
+ },
+ "box": {
+  "image": "python@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64",
+  "tag": "python:3.12-slim-bookworm",
+  "source": "docker pull, 2026-12-10. Also runs the gate."
+ },
+ "node": {
+  "version": "24.24.0",
+  "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz",
+  "sha256": "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17",
+  "source": "nodejs.org/dist/v24.24.0/SHASUMS256.txt, read 2026-12-12. Node 24 LTS: Node 26's linux build needs libatomic, which the slim box image lacks"
+ },
+ "wrangler": {
+  "version": "4.175.0",
+  "lock": "data/wrangler",
+  "source": "registry.npmjs.org/wrangler/latest, read 2026-12-17. data/wrangler/package-lock.json pins every dependency by version and sha512 (npm install --package-lock-only, 2026-12-17); installed with npm ci --ignore-scripts"
+ },
+ "kaggle": {
+  "version": "2.2.5",
+  "requirements": "data/kaggle-requirements.txt",
+  "source": "the official Kaggle CLI (github.com/Kaggle/kaggle-cli) and its dependencies for CPython 3.12, every wheel by sha256, downloaded from PyPI 2026-12-11"
+ },
+ "llama": {
+  "build": "b13409",
+  "image": "ghcr.io/ggml-org/llama.cpp@sha256:8f47fcb079ce26df43f39f93408eadb15ec1ce2cb5941b5755dd2de588ebc3aa",
+  "kaggle": [
+   {
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13409/llama-b13409-bin-ubuntu-cuda-12.8-x64.tar.gz",
+    "sha256": "64b66c8c98905bc79aa76d6be5383f1e3baf617b98816b34c93ed9ad2f0c52be",
+    "size": 242969931
+   },
+   {
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13409/cudart-llama-b13409-bin-ubuntu-cuda-12.8-x64.tar.gz",
+    "sha256": "e3879fc63ecda8d42cbae7fe4bdb3915fb91d5f5437caa0950c5fa52ef3e1072",
+    "size": 594379665
+   }
+  ],
+  "source": "llama.cpp release b13409 (2026-12-17): both tarballs' sha256 from the GitHub release digests and checked after download; image ghcr.io/ggml-org/llama.cpp:server-cuda-b13409, linux/amd64 manifest, docker buildx imagetools inspect 2026-12-18 (entrypoint /app/llama-server). The prebuilt needs glibc 2.38 (it failed to load on Debian 12's 2.36 in a local run, 2026-12-18), so the Kaggle kernel builds from the source archive (sha256 from two downloads) on an older glibc",
+  "archive": {
+   "url": "https://github.com/ggml-org/llama.cpp/archive/refs/tags/b13409.tar.gz",
+   "sha256": "27cad5e96584d39877dfe15a02e666cc12f1787d4593f7d5b389ccfbd668b714",
+   "size": 41407488
+  }
+ },
+ "ngrok": {
+  "version": "1.8.0",
+  "url": "https://files.pythonhosted.org/packages/00/e9/e6e0477f9500a73d67ba23a6f6ce5eba9b7eb369090d88289662c484f623/ngrok-1.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "sha256": "9c027569d2859c74c11ce007fdd6e0279a84ae67b565260692a6b854b1f093d3",
+  "source": "the ngrok Python SDK's abi3 manylinux x86_64 wheel, sha256 from PyPI, 2026-12-18"
+ },
+ "modal": {
+  "version": "1.7.1",
+  "requirements": "data/modal-requirements.txt",
+  "source": "the modal client and its dependencies for CPython 3.12, every wheel by sha256, downloaded from PyPI 2026-12-18; installed and ran modal --version in the box image"
+ }
+}

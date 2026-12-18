@@ -1,0 +1,60 @@
+# A live tracker: numbers from public JSON APIs, read on a schedule into git, charted on a Pages site with alerts.
+# Every model you can name, and its secret: https://github.com/0xctx/pivotal/blob/main/docs/models.md
+version = 1
+
+# Models: "provider/model", or a list named under [models]. Add a secret per provider you use:
+# Agents build with an open model first, Cloudflare Workers AI's GLM-4.7-Flash (CLOUDFLARE_AI_API_KEY plus
+# CLOUDFLARE_ACCOUNT_ID; 10,000 free Neurons a day), then Gemini (GEMINI_API_KEY), and Gemini reviews: two makers when both are set.
+# One key of either is enough. Groq's free per-minute limit is too small for an agent's long requests
+# (https://github.com/0xctx/pivotal/blob/main/docs/omniroute.md#-free-tiers).
+# A list skips providers without a key.
+# Only the weekly note and the tracker agent use a model; the charts work with no key at all.
+model = "coder"
+review = "checker"
+
+[models]
+coder = ["cloudflare-ai/@cf/zai-org/glm-4.7-flash", "gemini/gemini-3.8-flash"]  # an open model builds; see the comment above
+checker = ["gemini/gemini-3.8-flash", "groq/openai/gpt-oss-120b"]  # another maker reviews
+
+# At most hourly (GitHub may start it late): one reading of every series in track/sources.toml, committed to
+# data/ (git scraping). For readings on time, see https://github.com/0xctx/pivotal/blob/main/recipes/tick/README.md
+[jobs.collect]
+run = "python3 track/collect.py"
+every = "1h"
+net = "internet"
+writes = ["data/series/**", "data/alerts.csv", "data/errors.json"]
+
+# After each reading, or when you merge a change to the tracker: rebuild and publish the site
+# (Settings > Pages > Source: GitHub Actions).
+[jobs.site]
+run = "python3 track/build.py"
+after = "collect"
+changes = ["track/**", "data/notes/**"]
+pages = "_site"
+
+# A SQL copy of the readings in any PostgreSQL (Supabase, Aiven, your own), for queries the charts cannot answer.
+# Needs the secret DATABASE_URL, its connection string (docs/guide.md#-any-postgresql). Remove the # on the lines below. After each
+# collect, each series' latest reading goes into the table `readings`, once; values travel as psql variables.
+# [jobs.warehouse]
+# run = "sh track/warehouse.sh"
+# image = "postgres@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8"  # 19.0-alpine
+# after = "collect"
+# secrets = ["DATABASE_URL"]
+# net = "internet"
+
+# Weekly: a model reads the week's numbers and drafts a short note for the top of the page. It arrives as a pull
+# request (to = "pr"), so you read the model's words before they are published; merging it rebuilds the site.
+[jobs.note]
+run = "python3 track/analyze.py"
+every = "7d"
+net = "models"
+writes = ["data/notes/**"]
+to = "pr"
+
+# Ask for a new chart in an issue labeled `track`: an agent adds the series to track/sources.toml in a pull request.
+[jobs.tracker]
+agent = "omp"
+issue = "track"
+skills = ["skills/tracker-editor"]
+writes = ["track/sources.toml"]
+verify = "python3 track/check.py"

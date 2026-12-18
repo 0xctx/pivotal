@@ -1,0 +1,291 @@
+{
+ "_doc": "The models this lab serves and measures: each pinned by Hugging Face revision, file, size and sha256, with a quant per host. The scout job adds new ones by pull request; [gpu] in pivotal.toml serves from here.",
+ "settings": {
+  "official": [
+   "unsloth",
+   "ggml-org",
+   "bartowski",
+   "lmstudio-community",
+   "Qwen",
+   "google",
+   "deepseek-ai",
+   "poolside",
+   "mistralai",
+   "microsoft",
+   "ibm-granite",
+   "LiquidAI"
+  ],
+  "community": true,
+  "labels": [
+   "uncensored",
+   "abliterated",
+   "distill",
+   "merge",
+   "persona"
+  ],
+  "deny": [],
+  "min_downloads": 1000,
+  "min_likes": 10,
+  "max_new": 5,
+  "budget_gb": {
+   "modal": 19.5,
+   "kaggle": 24
+  }
+ },
+ "models": {
+  "qwen4-35b-a3b": {
+   "maker": "Alibaba",
+   "about": "35B MoE, 3B active, plus a 20B n-gram table that stays in system RAM (its card)",
+   "license": "apache-2.0",
+   "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+   "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+   "hosts": {
+    "modal": {
+     "files": [
+      {
+       "path": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+       "size": 17214963808,
+       "sha256": "baf836c679dd4613b4a91948a70e9aa7ca7ce4f5195083f9e46b60b6c0cd9f30"
+      },
+      {
+       "path": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
+       "size": 11520258240,
+       "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+     ],
+     "ctx": 32768,
+     "flags": [
+      "-ot",
+      "per_layer_token_embd=CPU"
+     ]
+    },
+    "kaggle": {
+     "files": [
+      {
+       "path": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+       "size": 20516282464,
+       "sha256": "9ac1d6d207656af457571f7acd06896f0af1a71c40cd14ea1c99d2c1d2bd1832"
+      },
+      {
+       "path": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+       "size": 11520258240,
+       "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+     ],
+     "ctx": 32768,
+     "flags": [
+      "-ot",
+      "per_layer_token_embd=CPU"
+     ]
+    }
+   },
+   "source": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF (Hugging Face API, revision 3260a77d6f04), read 2026-12-18",
+   "tier": "official",
+   "labels": []
+  },
+  "laguna-xs-2.1": {
+   "maker": "Poolside",
+   "about": "the XS size of Laguna 2.1",
+   "license": "openmdw-1.1",
+   "repo": "bartowski/Laguna-XS-2.1-GGUF",
+   "revision": "8f7579d6ab7d3122716100116cf1a62f490ab6f3",
+   "hosts": {
+    "modal": {
+     "files": [
+      {
+       "path": "Laguna-XS-2.1-IQ4_XS.gguf",
+       "size": 18211212672,
+       "sha256": "2b50ace5e3d1d2e4216d7824dcd3d699be5ab3bd903058321c42694ef54b1d80"
+      }
+     ],
+     "ctx": 32768,
+     "flags": []
+    },
+    "kaggle": {
+     "files": [
+      {
+       "path": "Laguna-XS-2.1-Q4_K_M.gguf",
+       "size": 20548085120,
+       "sha256": "239b1417ab36565241b2cb5dd366b89919033b1cf16d6f51b8d870db3491dae6"
+      }
+     ],
+     "ctx": 32768,
+     "flags": []
+    }
+   },
+   "source": "https://huggingface.co/bartowski/Laguna-XS-2.1-GGUF (Hugging Face API, revision 8f7579d6ab7d), read 2026-12-18",
+   "tier": "official",
+   "labels": []
+  },
+  "gpt-oss-20b": {
+   "maker": "OpenAI",
+   "about": "20B, in its native MXFP4 file",
+   "license": "apache-2.0",
+   "repo": "ggml-org/gpt-oss-20b-GGUF",
+   "revision": "41e8a94d15d62070b36cf4553a0250717ecf46b8",
+   "hosts": {
+    "modal": {
+     "files": [
+      {
+       "path": "gpt-oss-20b-MXFP4.gguf",
+       "size": 12109566624,
+       "sha256": "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901"
+      }
+     ],
+     "ctx": 65536,
+     "flags": []
+    },
+    "kaggle": {
+     "files": [
+      {
+       "path": "gpt-oss-20b-MXFP4.gguf",
+       "size": 12109566624,
+       "sha256": "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901"
+      }
+     ],
+     "ctx": 65536,
+     "flags": []
+    }
+   },
+   "source": "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF (Hugging Face API, revision 41e8a94d15d6), read 2026-12-18",
+   "tier": "official",
+   "labels": []
+  },
+  "gemma-4-26b-a4b": {
+   "maker": "Google",
+   "about": "26B MoE, 4B active",
+   "license": "apache-2.0",
+   "repo": "unsloth/gemma-4-26B-A4B-it-GGUF",
+   "revision": "c099eb48e663fd284577b04978a94ffccb261841",
+   "hosts": {
+    "modal": {
+     "files": [
+      {
+       "path": "gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf",
+       "size": 17010980576,
+       "sha256": "ef728c8e0c337fd1067b947af006e38a9ef2419e56feced4fd29b4bf0636e30c"
+      }
+     ],
+     "ctx": 32768,
+     "flags": []
+    },
+    "kaggle": {
+     "files": [
+      {
+       "path": "gemma-4-26B-A4B-it-UD-Q5_K_M.gguf",
+       "size": 21150365408,
+       "sha256": "769d386a69d43782321c1bad04d41d29a2e84b2c06e6a277cd99fd6265ec0e80"
+      }
+     ],
+     "ctx": 32768,
+     "flags": []
+    }
+   },
+   "source": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF (Hugging Face API, revision c099eb48e663), read 2026-12-18",
+   "tier": "official",
+   "labels": []
+  },
+  "glm-4.7-flash": {
+   "maker": "Zhipu",
+   "about": "the Flash size of GLM-4.7",
+   "license": "mit",
+   "repo": "unsloth/GLM-4.7-Flash-GGUF",
+   "revision": "0d32489ecb9db6d2a4fc93bd27ef01519f95474d",
+   "hosts": {
+    "modal": {
+     "files": [
+      {
+       "path": "GLM-4.7-Flash-UD-Q4_K_XL.gguf",
+       "size": 17520169312,
+       "sha256": "b0d4fbc1211f891b4cfbf2a497160bfe06a49412420068904d426b7a13f4ba7f"
+      }
+     ],
+     "ctx": 32768,
+     "flags": []
+    },
+    "kaggle": {
+     "files": [
+      {
+       "path": "GLM-4.7-Flash-Q5_K_M.gguf",
+       "size": 21408850272,
+       "sha256": "167848c4b460887d7a52c44c378d3996a0d38b3302ac2045494dc8b50869a893"
+      }
+     ],
+     "ctx": 32768,
+     "flags": []
+    }
+   },
+   "source": "https://huggingface.co/unsloth/GLM-4.7-Flash-GGUF (Hugging Face API, revision 0d32489ecb9d), read 2026-12-18",
+   "tier": "official",
+   "labels": []
+  },
+  "devstral-small-2-24b": {
+   "maker": "Mistral",
+   "about": "24B, the Small size of Devstral 2",
+   "license": "other",
+   "repo": "unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF",
+   "revision": "6e458b8add42681bfd023de5eab93637694aaf82",
+   "hosts": {
+    "modal": {
+     "files": [
+      {
+       "path": "Devstral-Small-2-24B-Instruct-2512-Q4_K_M.gguf",
+       "size": 14334446752,
+       "sha256": "d14ba9edee1bb4c4996a726deb81e49ae81800a3216f0774634238c380aee496"
+      }
+     ],
+     "ctx": 32768,
+     "flags": []
+    },
+    "kaggle": {
+     "files": [
+      {
+       "path": "Devstral-Small-2-24B-Instruct-2512-Q5_K_M.gguf",
+       "size": 16764521632,
+       "sha256": "2da6ca6c4ae387aa7f3f2f4a67bb3e1ca570ce0c69c21e26b8695e75172443b0"
+      }
+     ],
+     "ctx": 32768,
+     "flags": []
+    }
+   },
+   "source": "https://huggingface.co/unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF (Hugging Face API, revision 6e458b8add42), read 2026-12-18",
+   "tier": "official",
+   "labels": []
+  },
+  "nemotron-3.5-lightning-30b-a3b": {
+   "maker": "NVIDIA",
+   "about": "30B MoE, 3B active",
+   "license": "other",
+   "repo": "ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+   "revision": "75d8aba6a80eb9481ae3802f39ed8abb06d6e2e0",
+   "hosts": {
+    "modal": {
+     "files": [
+      {
+       "path": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf",
+       "size": 18898091616,
+       "sha256": "b09a3de2c7459c63590e23f4ddc52670d12dc7c28fd834e71cb6c917423b133b"
+      }
+     ],
+     "ctx": 32768,
+     "flags": []
+    },
+    "kaggle": {
+     "files": [
+      {
+       "path": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf",
+       "size": 18898091616,
+       "sha256": "b09a3de2c7459c63590e23f4ddc52670d12dc7c28fd834e71cb6c917423b133b"
+      }
+     ],
+     "ctx": 32768,
+     "flags": []
+    }
+   },
+   "source": "https://huggingface.co/ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF (Hugging Face API, revision 75d8aba6a80e), read 2026-12-18",
+   "tier": "official",
+   "labels": []
+  }
+ }
+}

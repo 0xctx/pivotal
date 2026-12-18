@@ -1,0 +1,18 @@
+# The "Fix" form: names one finding; the fix agent patches contracts/ until that finding's PoC passes.
+name: 🩹 Fix
+description: Ask the fix agent to patch one finding. You review and merge its pull request.
+title: "Fix "
+labels: [fix]
+body:
+  - type: input
+    id: finding
+    attributes:
+      label: Finding id
+      description: From the report site or audit/findings.json, such as S-reentrancy-eth-f8d39f47.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything the fix must keep
+      placeholder: "Keep withdraw(uint256) working for honest users."

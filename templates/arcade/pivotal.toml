@@ -1,0 +1,57 @@
+# An arcade anyone can add to: a game request issue becomes a playable game, credited to the person who asked.
+# Every model you can name, and its secret: https://github.com/0xctx/pivotal/blob/main/docs/models.md
+version = 1
+
+# Models: "provider/model", or a list named under [models]. Add a secret per provider you use:
+# `artist` builds with an open model first, Cloudflare Workers AI's GLM-4.7-Flash (CLOUDFLARE_AI_API_KEY plus
+# CLOUDFLARE_ACCOUNT_ID), then Gemini (GEMINI_API_KEY); Gemini reviews. GROQ_API_KEY adds the wild model. A list
+# skips providers without a key.
+model = "artist"
+review = "checker"
+
+# The three lists a visitor picks from in the request form (its "Model" field). Rename or change them freely:
+# keep the names in the form (.github/ISSUE_TEMPLATE/new-game.yml) and in `choose` below the same.
+[models]
+artist = ["cloudflare-ai/@cf/zai-org/glm-4.7-flash", "gemini/gemini-3.8-flash"]
+speedy = ["gemini/gemini-2.5-flash-lite", "groq/openai/gpt-oss-120b"]
+wild = ["groq/qwen/qwen3.8-27b", "gemini/gemini-3.8-flash"]
+checker = ["gemini/gemini-3.8-flash", "gemini/gemini-2.5-flash-lite"]  # a whole game is a long review
+
+# Anyone files a game request with the form. You approve one by commenting `/pivotal game` on it (on your own
+# issues the label `build` works too). The agent builds the game in a sealed box; you merge its pull request.
+[jobs.game]
+agent = "omp"
+issue = "build"
+choose = ["artist", "speedy", "wild"]
+skills = ["skills/game-maker"]
+writes = ["games/**"]
+verify = "python3 arcade/check.py"
+rounds = 3
+timeout = 45
+
+# Every day: count the votes (👍 reactions on each game's request issue) into data/votes.json. No key needed.
+[jobs.votes]
+run = "python3 arcade/votes.py"
+every = "1d"
+net = "internet"
+writes = ["data/**"]
+
+# After the votes, and whenever a merged pull request changes a game or the kit: rebuild the gallery with its
+# leaderboard and publish it (Settings > Pages > Source: GitHub Actions).
+[jobs.gallery]
+run = "python3 arcade/build.py"
+after = "votes"
+changes = ["games/**", "arcade/**"]
+pages = "_site"
+
+# Weekly: the arcade remixes its newest game by itself, as a pull request you merge.
+[jobs.remix]
+agent = "omp"
+goal = "goals/remix.md"
+every = "7d"
+model = "artist"  # a whole game is a long request: no Groq here
+skills = ["skills/game-maker"]
+writes = ["games/**"]
+verify = "python3 arcade/check.py"
+rounds = 3
+timeout = 45

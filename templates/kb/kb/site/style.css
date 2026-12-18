@@ -1,0 +1,61 @@
+/* The KB's own rules on top of pivotal.css: a Gemini-style chat, search, source pages and the video hero. */
+:root { --raised: #161b26; --spark: linear-gradient(74deg, var(--cyan) 0%, var(--magenta) 60%, var(--amber) 100%); }
+body { max-width: 48rem; padding-bottom: 4rem; }
+header a { font-family: var(--mono); font-size: .9rem; color: var(--muted); text-decoration: none; }
+h2 { font-size: 1.15rem; margin-top: 2.5rem; border-bottom: 1px solid var(--line); padding-bottom: .4rem; }
+
+/* the greeting */
+.hello { font-size: 2.4rem; margin: 2.5rem 0 .25rem; }
+.hello span { background: var(--spark); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub { color: var(--muted); margin: 0 0 1.5rem; }
+
+/* the conversation */
+#log { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1rem; }
+.msg { white-space: pre-wrap; }
+.msg.you { align-self: flex-end; max-width: 80%; background: var(--raised); padding: .6rem 1rem;
+  border-radius: 1.25rem 1.25rem .35rem 1.25rem; }
+.msg.model { padding-left: 2.1rem; position: relative; }
+.msg.model::before { content: ""; position: absolute; left: .1rem; top: .2rem; width: 1.2rem; height: 1.2rem;
+  background: var(--spark); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+.msg.wait::before { animation: spin 1.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .msg.wait::before { animation: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.msg.wait { color: var(--muted); }
+.msg.error { color: var(--magenta); }
+.cites { list-style: none; padding: 0 0 0 2.1rem; margin: -.4rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.cites li a { display: inline-block; font: .8rem var(--mono); color: var(--muted); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 999px; padding: .2rem .7rem; }
+.cites li a:hover { color: var(--fg); text-decoration: none; border-color: var(--muted); }
+
+/* the composer */
+.composer { display: flex; align-items: flex-end; gap: .5rem; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 1.75rem; padding: .45rem .5rem .45rem 1.25rem; }
+.composer:focus-within { border-color: var(--muted); }
+.composer textarea { flex: 1; resize: none; border: 0; outline: 0; background: transparent; color: var(--fg);
+  font: 1rem/1.5 var(--text); padding: .45rem 0; max-height: 12rem; }
+.composer button { width: 2.5rem; height: 2.5rem; border: 0; border-radius: 50%; background: var(--raised);
+  color: var(--fg); font-size: 1rem; cursor: pointer; }
+.composer button:hover { background: var(--line); }
+.keybox { margin: .75rem 0 0 1.25rem; color: var(--muted); font-size: .9rem; }
+.keybox summary { cursor: pointer; font-family: var(--mono); }
+.keybox input, #find input { width: 100%; background: var(--panel); color: var(--fg); border: 1px solid var(--line);
+  border-radius: .75rem; padding: .6rem .9rem; font: .95rem var(--mono); outline: 0; }
+.keybox input:focus, #find input:focus { border-color: var(--muted); }
+
+/* search, lists and pages */
+#find { margin-top: 2.5rem; }
+#results, main > ul { list-style: none; padding: 0; }
+#results li { padding: .6rem 0; border-bottom: 1px solid var(--line); }
+#results li p { margin: .2rem 0 0; color: var(--muted); font-size: .9rem; }
+main ul li { margin: .3rem 0; }
+main li a[href*="&t="] { font-family: var(--mono); font-size: .9em; }
+.credit { font: .8rem var(--mono); color: var(--muted); }
+
+/* video hero and the make-your-own link */
+.hero { display: block; position: relative; margin: 1rem 0 1.5rem; border-radius: 1rem; overflow: hidden; }
+.hero img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.hero span { position: absolute; left: 1rem; bottom: 1rem; font: .9rem var(--mono); color: #fff;
+  background: rgba(0, 0, 0, .65); padding: .35rem .8rem; border-radius: 999px; }
+.make { display: inline-block; margin-left: .4rem; font: .85rem var(--mono); color: var(--fg); background: var(--raised);
+  border: 1px solid var(--line); border-radius: 999px; padding: .15rem .7rem; }
+.make:hover { text-decoration: none; border-color: var(--muted); }

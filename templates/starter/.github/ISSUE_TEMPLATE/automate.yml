@@ -1,0 +1,23 @@
+# The "New automation" form: describe a job in plain English; the automate agent proposes it as a pull request.
+name: ⚡ New automation
+description: Describe something this repo should do on its own. An AI agent writes the job as a pull request.
+title: "Automate: "
+labels: [automate]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Say what should happen and when, as you would to a person. The `automate` agent adds a job to
+        `pivotal.toml` (with any script it needs) and opens a pull request for you to read and merge.
+  - type: textarea
+    id: what
+    attributes:
+      label: What should happen?
+      placeholder: "Every Monday morning, list the issues opened last week in docs/weekly.md, grouped by label."
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: When? (optional)
+      placeholder: "every day / every 6 hours / when docs/ changes / when I label an issue"

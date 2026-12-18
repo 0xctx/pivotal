@@ -1,0 +1,32 @@
+/* The audit report's neon look, on top of pivotal.css: a dark board, one glow colour per severity. */
+:root { --bg: #07060d; --panel: #110f1f; --ink: #e9e6ff; --dim: #9a94c4; --critical: #ff2bd6; --high: #ff4d6d;
+  --medium: #ffb020; --low: #2ee6ff; --info: #8f8aff; }
+body { background: var(--bg); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.hero { max-width: 960px; margin: 2rem auto 1rem; padding: 0 1rem; }
+.hero h1 { font-size: 2.4rem; color: var(--critical); text-shadow: 0 0 12px var(--critical); margin: 0 0 .5rem; }
+.lead { color: var(--dim); line-height: 1.5; }
+.board { display: flex; gap: .75rem; list-style: none; padding: 0; flex-wrap: wrap; }
+.board li { background: var(--panel); border: 1px solid currentColor; border-radius: 10px; padding: .6rem 1rem;
+  min-width: 6rem; text-transform: uppercase; font-size: .8rem; box-shadow: 0 0 10px -2px currentColor; }
+.board b { display: block; font-size: 1.8rem; }
+main { max-width: 960px; margin: 0 auto 3rem; padding: 0 1rem; display: grid; gap: 1rem; }
+.finding { background: var(--panel); border-left: 4px solid currentColor; border-radius: 10px; padding: 1rem 1.25rem;
+  box-shadow: 0 0 18px -8px currentColor; }
+.finding header { display: flex; gap: .75rem; align-items: baseline; flex-wrap: wrap; }
+.finding h2 { margin: 0; font-size: 1.15rem; color: var(--ink); }
+.sev { text-transform: uppercase; font-weight: 700; font-size: .8rem; }
+.id { color: var(--dim); font-size: .8rem; }
+.tags { display: flex; gap: .5rem; flex-wrap: wrap; }
+.tag { border: 1px solid var(--dim); border-radius: 999px; padding: .1rem .6rem; font-size: .75rem; color: var(--dim); }
+.poc-exploitable { color: var(--high); border-color: var(--high); }
+.poc-fixed { color: #3dff9a; border-color: #3dff9a; }
+.poc-broken { color: var(--medium); border-color: var(--medium); }
+pre { background: #000; border-radius: 8px; padding: .75rem; overflow-x: auto; color: #c9f; font-size: .8rem; }
+a { color: var(--low); }
+.sev-critical { color: var(--critical); } .sev-high { color: var(--high); } .sev-medium { color: var(--medium); }
+.sev-low { color: var(--low); } .sev-info { color: var(--info); }
+.finding p, .finding pre { color: var(--ink); }
+.deploy { margin-top: 1.2rem; background: var(--panel); border: 1px solid #3dff9a; border-radius: 10px;
+  padding: .6rem 1rem; box-shadow: 0 0 14px -6px #3dff9a; }
+.deploy h2 { margin: 0 0 .3rem; font-size: 1rem; color: #3dff9a; }
+.deploy p { margin: 0; }

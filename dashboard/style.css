@@ -1,0 +1,25 @@
+/* The landing page and dashboard's own rules; the shared look is pivotal.css, copied in from site/ when published. */
+input { min-width: 18rem; }
+#needs li { margin: .3rem 0; }
+.fix { font-size: .9em; margin: .1rem 0 .4rem 1rem; }
+.small { font-size: .9em; color: var(--muted); }
+.wall .runs { margin: 0; padding-left: 1.1rem; font-size: .85em; color: var(--muted); }
+.ansi { font: 700 clamp(.42rem, 1.6vw, 1rem)/1.05 ui-monospace, Menlo, monospace; margin: 2rem 0 1rem; overflow: hidden;
+  background: linear-gradient(90deg, #ff2bd6, #7c5cff, #2ee6ff, #ff2bd6); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: sweep 8s linear infinite; }
+@keyframes sweep { to { background-position: 300% 0; } }
+@media (prefers-reduced-motion: reduce) { .ansi { animation: none; } }
+.hero { font-size: 1.15rem; max-width: 46rem; line-height: 1.5; }
+.cta { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1.2rem 0 2rem; }
+.button { padding: .55rem 1rem; border-radius: 8px; border: 1px solid #7c5cff; background: #7c5cff; color: #fff;
+  text-decoration: none; }
+.button.ghost { background: transparent; color: inherit; }
+.wall { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem; }
+.wall > li { border: 1px solid var(--muted); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.wall .body { padding: .8rem 1rem 1rem; display: flex; flex-direction: column; gap: .4rem; flex: 1; }
+.wall h3 { margin: 0; font-size: 1rem; }
+.wall p { margin: 0; font-size: .9em; }
+.state { font-size: .8em; padding: .1rem .5rem; border-radius: 999px; border: 1px solid currentColor; align-self: flex-start; }
+.state.healthy { color: #3dff9a; } .state.failing { color: #ff4d6d; } .state.needs-setup { color: #ffb020; }
+.state.not-run-yet, .state.unreadable { color: var(--muted); }
+.links { margin-top: auto; font-size: .9em; }
