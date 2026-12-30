@@ -1,10 +1,10 @@
 {
  "_job": "Every pinned thing the engine downloads or runs, with its source. The GitHub Actions the workflows use are pinned by commit SHA in .github/workflows/ and templates/workflow/; docs and tests read both.",
  "omp": {
-  "version": "19.8.16",
-  "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.8.16/omp-linux-x64",
-  "sha256": "98a41b919cf47957d8b69bc08b4616ba3ff1263cb2c54162da6b562f32e358f7",
-  "source": "SHA256SUMS.txt of the v19.8.16 release, matched by download 2026-12-29"
+  "version": "19.9.0",
+  "url": "https://github.com/can1357/oh-my-pi/releases/download/v19.9.0/omp-linux-x64",
+  "sha256": "567e8faef49761125e8ac6e0e6c02b299c2ca38d9d696f151d130da4d577d142",
+  "source": "SHA256SUMS.txt of the v19.9.0 release, checked by tools/pins.py"
  },
  "claude": {
   "version": "2.1.358",
@@ -20,9 +20,9 @@
   "source": "docker buildx imagetools inspect cheaperinference/omniroute:3.8.56, 2026-12-29"
  },
  "box": {
-  "image": "python@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64",
+  "image": "python@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2",
   "tag": "python:3.12-slim-bookworm",
-  "source": "docker pull, 2026-12-10. Also runs the gate."
+  "source": "Docker Hub tag python:3.12-slim-bookworm, read by tools/pins.py"
  },
  "node": {
   "version": "24.24.0",
