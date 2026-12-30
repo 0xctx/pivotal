@@ -1,0 +1,12 @@
+{
+  "title": "Crypt Door",
+  "by": "pivotal",
+  "issue": 0,
+  "model": "claude-opus-5-5",
+  "style": "ansi",
+  "engine": "kit",
+  "twist": "the deeper you go, the more gold, and the wraiths",
+  "about": "A BBS door game in 80x25 ANSI text: explore the crypt a step at a time, grab the gold, bump monsters to fight them, and take the stairs down.",
+  "controls": "Arrows or WASD to walk (hold to keep going), walk into a monster to fight",
+  "remix_of": ""
+}

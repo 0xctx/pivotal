@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+  <title>Hyperlane</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12052e"/><stop offset="1" stop-color="#3b0a52"/></linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset=".55" stop-color="#ff4d8d"/><stop offset="1" stop-color="#b5179e"/></linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="half"><rect width="480" height="135"/></clipPath>
+  </defs>
+  <rect width="480" height="270" fill="url(#sky)"/>
+  <g clip-path="url(#half)">
+    <circle cx="240" cy="120" r="70" fill="url(#sun)"/>
+    <g fill="#3b0a52"><rect x="160" y="100" width="160" height="4"/><rect x="160" y="112" width="160" height="6"/><rect x="160" y="124" width="160" height="8"/></g>
+  </g>
+  <rect y="135" width="480" height="135" fill="#0d0221"/>
+  <g stroke="#2de2e6" stroke-width="1.2" filter="url(#glow)" opacity=".8">
+    <line x1="0" y1="140" x2="480" y2="140"/><line x1="0" y1="148" x2="480" y2="148"/><line x1="0" y1="160" x2="480" y2="160"/>
+    <line x1="0" y1="178" x2="480" y2="178"/><line x1="0" y1="204" x2="480" y2="204"/><line x1="0" y1="240" x2="480" y2="240"/>
+    <line x1="240" y1="135" x2="-120" y2="270"/><line x1="240" y1="135" x2="40" y2="270"/><line x1="240" y1="135" x2="160" y2="270"/>
+    <line x1="240" y1="135" x2="320" y2="270"/><line x1="240" y1="135" x2="440" y2="270"/><line x1="240" y1="135" x2="600" y2="270"/>
+  </g>
+  <g stroke="#c77dff" stroke-width="3" filter="url(#glow)"><line x1="240" y1="135" x2="100" y2="270"/><line x1="240" y1="135" x2="380" y2="270"/></g>
+  <g fill="#7b2cbf" fill-opacity=".4" stroke="#c77dff" stroke-width="1.5" filter="url(#glow)">
+    <rect x="186" y="168" width="34" height="20"/><rect x="262" y="150" width="20" height="12"/>
+  </g>
+  <circle cx="226" cy="156" r="5" fill="#ff4d8d" filter="url(#glow)"/>
+  <path d="M240 212 L270 246 L210 246 Z" fill="#2de2e6" fill-opacity=".35" stroke="#ffffff" stroke-width="2" filter="url(#glow)"/>
+  <text x="240" y="44" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-size="42" font-weight="bold" fill="#ff4d8d" filter="url(#glow)" letter-spacing="4">HYPERLANE</text>
+</svg>

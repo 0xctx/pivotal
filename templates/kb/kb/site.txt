@@ -1,0 +1,5 @@
+# Site settings: name shown in the header, and the footer's "Make your own" link (true or false).
+name = My knowledge base
+credit = true
+# Your site's address, for link previews (Settings > Pages shows it), e.g. https://you.github.io/my-kb
+url =

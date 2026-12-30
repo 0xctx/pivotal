@@ -1,0 +1,19 @@
+# The "track something" form: what to chart. The tracker agent turns it into a series in track/sources.toml.
+name: "📈 Track something"
+description: Ask for a new chart. The owner approves, and an agent adds it in a pull request.
+title: "Track: "
+labels: ["track"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should be tracked?
+      description: The number, and where it comes from. A public JSON API that needs no key works best.
+      placeholder: Stars of the repo vercel/next.js · The price of Ethereum in EUR from CoinGecko
+    validations:
+      required: true
+  - type: input
+    id: alert
+    attributes:
+      label: Alert (optional)
+      placeholder: Tell me when it moves 5% · when it goes above 100k

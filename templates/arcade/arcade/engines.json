@@ -1,0 +1,41 @@
+{
+  "_about": "The game engines a game may use besides the kit: each pinned to an npm release, its files and license checked by sha256 when the gallery downloads them.",
+  "phaser": {
+    "name": "Phaser",
+    "about": "2D with physics, sprites, tweens and scenes",
+    "version": "4.3.0",
+    "tarball": "https://registry.npmjs.org/phaser/-/phaser-4.3.0.tgz",
+    "license": ["package/LICENSE.md", "c3a9ba7e38d4ef33dccf5fdd1046655c63df06714f84776118fe406f43db5cf2"],
+    "files": {"phaser.min.js": ["package/dist/phaser.min.js", "6b0258dbe3caae278134e43b08d69820a9723ab1ae82c4ac365d9b839ad3131c"]},
+    "load": "phaser.min.js"
+  },
+  "kaplay": {
+    "name": "Kaplay",
+    "about": "playful 2D: game objects from components, quick to read",
+    "version": "3001.0.19",
+    "tarball": "https://registry.npmjs.org/kaplay/-/kaplay-3001.0.19.tgz",
+    "license": ["package/LICENSE.md", "04548e9fae3b077ce4db0c58163a3f35da5ca561779cda7626bf84e389e81dd6"],
+    "files": {"kaplay.js": ["package/dist/kaplay.js", "88a946eafc4161f83505449d830b87c7bc15822bb0dae8ce03b2437506ef4a4b"]},
+    "load": "kaplay.js"
+  },
+  "littlejs": {
+    "name": "LittleJS",
+    "about": "tiny and fast 2D with particles, sound and tile maps",
+    "version": "1.31.5",
+    "tarball": "https://registry.npmjs.org/littlejsengine/-/littlejsengine-1.31.5.tgz",
+    "license": ["package/LICENSE", "39ba4edd4c95de2c237567f1e40cabecb96d4cea22b53b39c2c2ee27e3919d55"],
+    "files": {"littlejs.min.js": ["package/dist/littlejs.min.js", "741620b3effcd2d1eaeb6cf043c0d5333ad3cee07433a867e6f634f41f598c03"]},
+    "load": "littlejs.min.js"
+  },
+  "three": {
+    "name": "three.js",
+    "about": "3D: meshes, lights, cameras",
+    "version": "0.187.0",
+    "tarball": "https://registry.npmjs.org/three/-/three-0.187.0.tgz",
+    "license": ["package/LICENSE", "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"],
+    "files": {"three.module.js": ["package/build/three.module.js", "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341"],
+              "three.core.js": ["package/build/three.core.js", "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578"]},
+    "module": "three.module.js",
+    "global": "THREE"
+  }
+}

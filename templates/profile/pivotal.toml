@@ -1,0 +1,31 @@
+# Your GitHub profile README, kept up to date by itself: latest work, stars, activity, and a weekly "now" line you approve.
+# Every model you can name, and its secret: https://github.com/0xctx/pivotal/blob/main/docs/models.md
+version = 1
+
+# Only the weekly `now` agent uses models; the profile itself needs no key at all.
+# One free key runs every agent here: Cloudflare's (CLOUDFLARE_AI_API_KEY plus CLOUDFLARE_ACCOUNT_ID; 10,000 free
+# Neurons a day) or Gemini's (GEMINI_API_KEY). An open model, GLM-4.7-Flash, builds first; one of Google's reviews.
+model = "writer"
+review = "checker"
+
+[models]
+writer = ["cloudflare-ai/@cf/zai-org/glm-4.7-flash", "gemini/gemini-3.8-flash"]  # an open model builds; see the comment above
+checker = ["gemini/gemini-3.8-flash", "cloudflare-ai/@cf/google/gemma-4-26b-a4b-it"]  # with Cloudflare's key, another maker reviews
+
+# Every 6 hours, and whenever you merge a change under profile/: read your public GitHub data (no key) and rewrite
+# README.md. GitHub shows that file on your profile when this repo is named exactly your username.
+[jobs.profile]
+run = "python3 profile/update.py"
+every = "6h"
+changes = ["profile/**"]
+net = "internet"
+writes = ["README.md", "data/**"]
+
+# Weekly: an agent drafts profile/now.md, one line on what you are building, from data/profile.json. It arrives as a
+# pull request; merging it is your approval, and the profile shows it right after.
+[jobs.now]
+agent = "omp"
+goal = "goals/now.md"
+every = "7d"
+writes = ["profile/now.md"]
+verify = "python3 profile/check.py"

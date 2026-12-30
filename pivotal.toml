@@ -1,0 +1,12 @@
+# The engine runs on itself: Pivotal's own jobs, through the engine.yml of the same commit (.github/workflows/pivotal.yml).
+version = 1
+
+# Every week, look for newer releases of each pin in data/pins.json, check them against their publisher's hashes, and
+# open a pull request. A person merges it after the Docker e2e passes with the new pins.
+[jobs.pins]
+run = "python3 tools/pins.py"
+every = "7d"
+net = "internet"
+to = "pr"
+writes = ["data/pins.json", "data/pins-report.md"]
+timeout = 30

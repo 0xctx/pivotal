@@ -1,0 +1,8 @@
+{
+ "name": "pivotal-wrangler",
+ "private": true,
+ "description": "Wrangler for Pivotal's Cloudflare publishing; package-lock.json pins every dependency by sha512.",
+ "dependencies": {
+  "wrangler": "4.175.0"
+ }
+}

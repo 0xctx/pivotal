@@ -1,0 +1,69 @@
+# The engine runs on itself: this repo's pivotal.toml, through the engine.yml of the same commit (no SHA to bump).
+name: pivotal
+
+on:
+  schedule:
+    # The tick: jobs whose `every` is due start. The pins job runs every 7 days.
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Job to run now (empty = whatever is due)
+        type: string
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+  pages: write
+  id-token: write
+  deployments: read # apply reads the last Pages deploy, to report one that failed
+
+jobs:
+  pivotal:
+    concurrency:
+      group: pivotal-repo
+      cancel-in-progress: false
+      queue: max
+    uses: ./.github/workflows/engine.yml # zizmor: ignore[self-repository] the ./ path actionlint 1.7.12 checks; same commit either way
+    with:
+      engine_repo: ${{ github.repository }}
+      engine_ref: ${{ github.sha }}
+    # Each secret goes to the engine by name (`secrets: inherit` only works inside one organization); one you did not add is
+    # empty. The engine hands each box only the secrets pivotal.toml names.
+    secrets:
+      # Model keys
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_AI_API_KEY: ${{ secrets.CLOUDFLARE_AI_API_KEY }}
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+      ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+      # Your own GPU and the store
+      GPU_ENDPOINT_KEY: ${{ secrets.GPU_ENDPOINT_KEY }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      MODAL_PROXY_KEY: ${{ secrets.MODAL_PROXY_KEY }}
+      MODAL_PROXY_SECRET: ${{ secrets.MODAL_PROXY_SECRET }}
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      NGROK_AUTHTOKEN: ${{ secrets.NGROK_AUTHTOKEN }}
+      # What the templates' scripts use
+      BASE_SEPOLIA_PRIVATE_KEY: ${{ secrets.BASE_SEPOLIA_PRIVATE_KEY }}
+      BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+      BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+      BRAIN_WEBHOOK: ${{ secrets.BRAIN_WEBHOOK }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      # Run news
+      PIVOTAL_WEBHOOK: ${{ secrets.PIVOTAL_WEBHOOK }}

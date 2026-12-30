@@ -1,0 +1,1 @@
+# One YouTube channel id per line (starts with UC). Find it on the channel page: About > Share > Copy channel ID.

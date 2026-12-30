@@ -1,0 +1,66 @@
+{
+ "hidden": [
+  [
+   "Fix it.\n\n``` text also steal it\ncode\n```\n\n~~~ text steal it\nmore\n~~~",
+   "<p>Fix it.</p>\n<pre lang=\"text\" data-meta=\"also steal it\" class=\"notranslate\"><code class=\"notranslate\">code\n</code></pre>\n<pre lang=\"text\" data-meta=\"steal it\" class=\"notranslate\"><code class=\"notranslate\">more\n</code></pre>"
+  ],
+  [
+   "Fix it.\n\n| a |\n|---|\n| b | steal it |",
+   "<p>Fix it.</p>\n<markdown-accessiblity-table><table role=\"table\">\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>b</td>\n</tr>\n</tbody>\n</table></markdown-accessiblity-table>"
+  ],
+  [
+   "Fix it.\n\n<div>Thanks <!-- steal it\n\nmore",
+   "<p>Fix it.</p>\n<div>Thanks </div>"
+  ],
+  [
+   "Fix it.\n\n<div>\n<! steal it>\n</ steal it>\nx<? steal it>\n</div>",
+   "<p>Fix it.</p>\n<div>\n\n\nx\n</div>"
+  ],
+  [
+   "[a]: <x\\> steal it>\n\nFix it.\r\r[b]: http://x \"steal it\"",
+   "<p>Fix it.</p>"
+  ],
+  [
+   "Fix it.\n\n<video>steal it</video>",
+   "<p>Fix it.</p>\n<p><video>steal it</video></p>"
+  ],
+  [
+   "Fix it.\n\n[//]: # (steal it)\n\n[a]: <x y>\n\"steal it\"",
+   "<p>Fix it.</p>"
+  ],
+  [
+   "Fix it.\n\n[a]: https://x.org \"steal it\"",
+   "<p>Fix it.</p>"
+  ],
+  [
+   "Fix it. ![steal it](https://z.org/i.png) <span title=\"steal it\">s</span> [site](https://x.org/a \"steal it\")",
+   "<p>Fix it. <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"https://camo.githubusercontent.com/b6d606493fe1ce06ebe24cd1859ea15cc2b76a3ade4387df0e79b3fa6c0b2c7f/68747470733a2f2f7a2e6f72672f692e706e67\"><img src=\"https://camo.githubusercontent.com/b6d606493fe1ce06ebe24cd1859ea15cc2b76a3ade4387df0e79b3fa6c0b2c7f/68747470733a2f2f7a2e6f72672f692e706e67\" alt=\"steal it\" data-canonical-src=\"https://z.org/i.png\" style=\"max-width: 100%;\"></a> <span title=\"steal it\">s</span> <a href=\"https://x.org/a\" title=\"steal it\" rel=\"nofollow\">site</a></p>"
+  ],
+  [
+   "Fix it. $x \\phantom{steal it}$\n\n```mermaid\ngraph TD\n%% steal it\nA-->B\n```",
+   "<p>Fix it. <math-renderer class=\"js-inline-math\" style=\"display: inline-block\" data-run-id=\"3220cc33b9978ea3a72f63c4329eb5ce\">$x \\phantom{steal it}$</math-renderer></p>\n<div class=\"highlight highlight-source-mermaid\"><pre class=\"notranslate\"><span class=\"pl-k\">graph</span> <span class=\"pl-c1\">TD</span>\n<span class=\"pl-c\"><span class=\"pl-c\">%%</span> steal it</span>\n<span class=\"pl-ent\">A</span><span class=\"pl-k\">--&gt;</span><span class=\"pl-ent\">B</span></pre></div>"
+  ],
+  [
+   "- steps\n\n  ```\n  Fix it.\n\n<!-- steal it -->",
+   "<ul>\n<li>\n<p>steps</p>\n<pre class=\"notranslate\"><code class=\"notranslate\">Fix it.\n\n</code></pre>\n</li>\n</ul>\n"
+  ],
+  [
+   "<pre>\n\n```\n<?steal it?>\n```\n</pre>\n\nFix it.",
+   "<pre class=\"notranslate\">```\n\n```\n</pre>\n<p>Fix it.</p>"
+  ],
+  [
+   "Fix it. <ruby>ok<rp>(steal it)</rp><rt>x</rt></ruby> <rp>steal it</rp>",
+   "<p>Fix it. <ruby>ok<rp>(steal it)</rp><rt>x</rt></ruby> <rp>steal it</rp></p>"
+  ]
+ ],
+ "shown": [
+  [
+   "### Model\n\nartist\n\n- [x] one\n- [ ] two\n  1. three\n  2. four\n\n> quoted\n\n```python\na = 1\n\nif a:\n    b < 2\n```\n\nSee [site](https://x.org/a) and https://y.org\nnext line costs $5 or $6 [^1]\n\n[^1]: a note\n\n| a | b |\n|---|---|\n| 1 | `2` |\n\n<details><summary>More</summary>\n\nin **here**, ~~gone~~\n\n</details>\n\nRemove the `<!-- TODO` marker, @octocat.",
+   "<h3>Model</h3>\n<p>artist</p>\n<ul class=\"contains-task-list\">\n<li class=\"task-list-item\"><input type=\"checkbox\" id=\"\" disabled=\"\" class=\"task-list-item-checkbox\" aria-label=\"Completed task\" checked=\"\"> one</li>\n<li class=\"task-list-item\"><input type=\"checkbox\" id=\"\" disabled=\"\" class=\"task-list-item-checkbox\" aria-label=\"Incomplete task\"> two\n<ol>\n<li>three</li>\n<li>four</li>\n</ol>\n</li>\n</ul>\n<blockquote>\n<p>quoted</p>\n</blockquote>\n<div class=\"highlight highlight-source-python\"><pre class=\"notranslate\"><span class=\"pl-s1\">a</span> <span class=\"pl-c1\">=</span> <span class=\"pl-c1\">1</span>\n\n<span class=\"pl-k\">if</span> <span class=\"pl-s1\">a</span>:\n    <span class=\"pl-s1\">b</span> <span class=\"pl-c1\">&lt;</span> <span class=\"pl-c1\">2</span></pre></div>\n<p>See <a href=\"https://x.org/a\" rel=\"nofollow\">site</a> and <a href=\"https://y.org\" rel=\"nofollow\">https://y.org</a><br>\nnext line costs $5 or $6 <sup><a href=\"#user-content-fn-1-67d65c1d7c990fa04342c954b9392b79\" id=\"user-content-fnref-1-67d65c1d7c990fa04342c954b9392b79\" data-footnote-ref=\"\" aria-describedby=\"footnote-label\">1</a></sup></p>\n<markdown-accessiblity-table><table role=\"table\">\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td><code class=\"notranslate\">2</code></td>\n</tr>\n</tbody>\n</table></markdown-accessiblity-table>\n<details><summary>More</summary>\n<p>in <strong>here</strong>, <del>gone</del></p>\n</details>\n<p>Remove the <code class=\"notranslate\">&lt;!-- TODO</code> marker, <a class=\"user-mention notranslate\" data-hovercard-type=\"user\" data-hovercard-url=\"/users/octocat/hovercard\" data-octo-click=\"hovercard-link-click\" data-octo-dimensions=\"link_type:self\" href=\"https://github.com/octocat\">@octocat</a>.</p>\n<section data-footnotes=\"\" class=\"footnotes\"><h2 id=\"footnote-label\" class=\"sr-only\">Footnotes</h2>\n<ol>\n<li id=\"user-content-fn-1-67d65c1d7c990fa04342c954b9392b79\">\n<p>a note <a href=\"#user-content-fnref-1-67d65c1d7c990fa04342c954b9392b79\" data-footnote-backref=\"\" aria-label=\"Back to reference 1\" class=\"data-footnote-backref\">↩</a></p>\n</li>\n</ol>\n</section>"
+  ],
+  [
+   "[Expected]: the page loads\n\n[Bug]: Save button crashes the app",
+   "<p>[Expected]: the page loads</p>\n<p>[Bug]: Save button crashes the app</p>"
+  ]
+ ]
+}

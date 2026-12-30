@@ -1,0 +1,19 @@
+# The "Idea" form: describe what you want in your own words; the prd agent turns it into a one-problem PRD.
+name: 💡 Idea
+description: Describe something to build. An AI agent writes a short PRD about one problem, as a pull request.
+title: "Idea: "
+labels: [prd]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write it as you would to a person. The `prd` agent writes `docs/prd/<this issue>-....md`: who it is for, the
+        one problem it solves, and a Later list for everything else. You edit and merge that PR, then add the label
+        `piv` to this issue to have it built.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should exist, and for whom?
+      placeholder: "Visitors should see how many notes were left today, so the page feels alive."
+    validations:
+      required: true

@@ -1,0 +1,5 @@
+[
+ {"name": "demo", "message": "These three notes are examples. Fill in site.toml, and notes come from your own Supabase project.", "created_at": "2026-12-17T10:00:00Z"},
+ {"name": "ada", "message": "Open an Idea issue, and agents plan and build the next change to this page.", "created_at": "2026-12-16T10:00:00Z"},
+ {"name": "sam", "message": "Notes show as plain text, so nobody can add <b>markup</b> to this page.", "created_at": "2026-12-15T10:00:00Z"}
+]

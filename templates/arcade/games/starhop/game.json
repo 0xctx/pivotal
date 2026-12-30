@@ -1,0 +1,12 @@
+{
+  "title": "Starhop",
+  "by": "pivotal",
+  "issue": 0,
+  "model": "claude-opus-5-5",
+  "style": "neon",
+  "engine": "kit",
+  "twist": "linger in orbit and your planet goes supernova",
+  "about": "Orbit a planet, tap to leap, and get caught by the next one's gravity. Quick hops chain a combo; stardust between planets scores more. One button, endless sky.",
+  "controls": "Space, Enter or tap to leap",
+  "remix_of": ""
+}

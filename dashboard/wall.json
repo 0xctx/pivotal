@@ -1,0 +1,74 @@
+[
+ {
+  "repo": "0xctx/pivotal-arcade",
+  "title": "👾 Describe a game in an issue, an AI builds it",
+  "pitch": "Ask for a browser game in a GitHub issue. An AI agent builds it, you approve it, and it goes live with your name on it.",
+  "site": "https://0xctx.github.io/pivotal-arcade/",
+  "picture": "https://0xctx.github.io/pivotal-arcade/games/starhop/cover.svg",
+  "see": "Play"
+ },
+ {
+  "repo": "0xctx/pivotal-charts",
+  "title": "📈 Chart any number on the internet, free",
+  "pitch": "Name a public API. Get a live chart, its history in git, and RSS alerts.",
+  "site": "https://0xctx.github.io/pivotal-charts/",
+  "picture": "https://0xctx.github.io/pivotal-charts/chart.svg",
+  "see": "See the charts"
+ },
+ {
+  "repo": "0xctx/pivotal-profile",
+  "title": "👋 A GitHub profile that keeps itself up to date",
+  "pitch": "A GitHub profile README that keeps itself up to date.",
+  "site": "",
+  "picture": "https://raw.githubusercontent.com/0xctx/pivotal-profile/main/data/profile.svg",
+  "see": "See one"
+ },
+ {
+  "repo": "0xctx/pivotal-starter",
+  "title": "🧪 AI agents and scheduled jobs on GitHub Actions, ready to copy",
+  "pitch": "Copy this repo and it runs: scripts on a schedule, a small website, and AI agents that turn an issue into a tested, reviewed pull request.",
+  "site": "https://0xctx.github.io/pivotal-starter/"
+ },
+ {
+  "repo": "0xctx/pivotal-youtube",
+  "title": "🎬 Turn a YouTube channel into a searchable website",
+  "pitch": "New videos are transcribed and summarized on their own, every quote is checked against the transcript, and visitors can search the summaries, topics and quotes.",
+  "site": "https://0xctx.github.io/pivotal-youtube/"
+ },
+ {
+  "repo": "0xctx/pivotal-bluesky",
+  "title": "📣 Bluesky posts an AI drafts and you approve",
+  "pitch": "Each day an AI agent drafts tomorrow's post in your voice. Merge the pull request to approve it, and a script posts it to Bluesky when it is due.",
+  "site": ""
+ },
+ {
+  "repo": "0xctx/pivotal-issue-to-pr",
+  "title": "🧭 Turn an issue into a spec, a plan and one tested pull request",
+  "pitch": "An AI agent writes a one-page spec from your idea. Approve it, and agents plan the work, build it in parallel, test it in a real browser, and open one pull request.",
+  "site": "https://0xctx.github.io/pivotal-issue-to-pr/"
+ },
+ {
+  "repo": "0xctx/pivotal-brain",
+  "title": "🧠 A private second brain you fill from your phone",
+  "pitch": "Open an issue with anything worth remembering. An AI agent files it in a plain Markdown wiki, and TODAY.md tells you each day what is due.",
+  "site": ""
+ },
+ {
+  "repo": "0xctx/pivotal-audit",
+  "title": "🛡 Find, prove and fix smart contract bugs, then deploy to a testnet",
+  "pitch": "Slither finds the flaws, an AI agent proves each real one with a test that exploits it, you fix it, and the deploy to Base Sepolia goes out only when no proven flaw is left.",
+  "site": "https://0xctx.github.io/pivotal-audit/"
+ },
+ {
+  "repo": "0xctx/pivotal-gpu",
+  "title": "🖥 Run open AI models on a free GPU",
+  "pitch": "Pick an open model, serve it on your own Modal or Kaggle GPU, measure its speed, and chat with it.",
+  "site": "https://0xctx.github.io/pivotal-gpu/"
+ },
+ {
+  "repo": "0xctx/awesome-pivotal",
+  "title": "Awesome Pivotal: an awesome list that updates itself",
+  "pitch": "GitHub repos that run themselves: AI agents, scheduled jobs and self-updating websites on free GitHub Actions, built with Pivotal.",
+  "site": "https://0xctx.github.io/awesome-pivotal/"
+ }
+]

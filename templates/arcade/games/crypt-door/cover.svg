@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" font-family="Courier New, monospace">
+  <title>Crypt Door</title>
+  <rect width="480" height="270" fill="#000"/>
+  <rect width="480" height="18" fill="#0000aa"/>
+  <text x="6" y="13" font-size="12" fill="#ffff55">▓▒░ CRYPT DOOR ░▒▓</text>
+  <text x="170" y="13" font-size="12" fill="#55ffff">Node 1</text>
+  <text x="240" y="13" font-size="12" fill="#ffffff">Depth 3</text>
+  <text x="320" y="13" font-size="12" fill="#ffff55">Gold 142</text>
+  <text x="402" y="13" font-size="12" fill="#ff5555">HP ♥♥♥··</text>
+  <g font-size="15">
+    <text x="40" y="70" fill="#aa5500">▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒</text>
+    <text x="40" y="88" fill="#aa5500">▒<tspan fill="#aaaaaa">· · · · · · · · · · · </tspan>▒</text>
+    <text x="40" y="106" fill="#aa5500">▒<tspan fill="#aaaaaa">· · · </tspan><tspan fill="#ffff55">$</tspan><tspan fill="#aaaaaa"> · · · · · · </tspan><tspan fill="#55ff55">g</tspan>▒</text>
+    <text x="40" y="124" fill="#aa5500">▒<tspan fill="#aaaaaa">· · · · · </tspan><tspan fill="#ffffff">@</tspan><tspan fill="#aaaaaa"> · · · · · </tspan>▒▒▒▒▒▒▒▒▒▒▒</text>
+    <text x="40" y="142" fill="#aa5500">▒<tspan fill="#aaaaaa">· · · · · · · · · · · · · · · · · </tspan><tspan fill="#55ffff">&gt;</tspan>▒</text>
+    <text x="40" y="160" fill="#aa5500">▒<tspan fill="#aaaaaa">· · </tspan><tspan fill="#ff55ff">W</tspan><tspan fill="#aaaaaa"> · · · · · · · · </tspan>▒▒▒▒▒▒▒▒▒▒▒</text>
+    <text x="40" y="178" fill="#aa5500">▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒</text>
+  </g>
+  <rect x="246" y="190" width="200" height="40" fill="none" stroke="#5555ff" stroke-width="2"/>
+  <text x="346" y="216" text-anchor="middle" font-size="16" font-weight="bold" fill="#55ffff">ENTER THE DOOR</text>
+  <text x="10" y="252" font-size="13" fill="#ffffff">You found 42 gold!</text>
+  <text x="10" y="266" font-size="13" fill="#555555">The wraith howls in the dark.</text>
+</svg>

@@ -1,0 +1,7 @@
+# Caches a tool leaves in a box's work tree; never part of an agent's change (git core.excludesFile in run.patch_of).
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/

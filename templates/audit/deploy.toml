@@ -1,0 +1,3 @@
+# What the deploy job puts on Base Sepolia: one contract, as path:Name, and its constructor arguments as text.
+contract = "contracts/Vault.sol:Vault"
+args = []

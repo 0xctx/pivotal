@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://raw.githubusercontent.com; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pivotal: AI agents and scheduled jobs on free GitHub Actions</title>
+<meta name="description" content="Run AI agents and scheduled jobs on free GitHub Actions. Label an issue, get a tested, reviewed pull request. No server.">
+<meta property="og:title" content="Pivotal: AI agents and scheduled jobs on free GitHub Actions">
+<meta property="og:description" content="Run AI agents and scheduled jobs on free GitHub Actions. Label an issue, get a tested, reviewed pull request. No server.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://0xctx.github.io/pivotal/">
+<meta property="og:image" content="https://0xctx.github.io/pivotal/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="pivotal.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="pv-top"><span class="badge">⚡ runs itself</span><nav><a href="#">templates</a> ·
+<a href="https://github.com/0xctx/pivotal/blob/main/docs/guide.md">guide</a> ·
+<a id="dash-link" href="#dashboard">your dashboard</a> · <a href="https://github.com/0xctx/pivotal">GitHub</a></nav></header>
+<section id="home">
+<h1 class="mark">PIVOTAL</h1>
+<p class="hero">Run AI agents and scheduled jobs on free GitHub Actions. Label an issue, get a tested, reviewed pull
+request.</p>
+<p class="steps">1. Copy a template. 2. It runs, with no server. 3. Add one free key for the AI agents.</p>
+<p class="cta"><a class="button" href="https://github.com/0xctx/pivotal-starter">Start with the starter</a>
+<a class="button ghost" href="https://github.com/0xctx/pivotal">⭐ Star on GitHub</a></p>
+<h2>Live now</h2>
+<ul id="wall" class="wall"></ul>
+<h2>More templates</h2>
+<ul id="more" class="more"></ul>
+</section>
+<section id="dashboard" hidden>
+<h1>Your dashboard</h1>
+<form id="add"><input id="repo" placeholder="owner/repo" autocomplete="off"><button>Add</button>
+<button id="refresh" type="button">Refresh</button></form>
+<p class="small">Your repo list lives in this page's address (bookmark it). For private repos, paste a fine-grained
+token with Contents: read on those repos; it stays in this tab's memory only.</p>
+<input id="token" type="password" placeholder="Token for private repos (optional)" autocomplete="off">
+<h2>Needs you</h2>
+<ul id="needs"></ul>
+<h2>Repos</h2>
+<ul id="repos" class="wall"></ul>
+</section>
+<footer class="pv-foot"><span>made with Pivotal</span><a href="https://github.com/0xctx/pivotal">⭐ 0xctx/pivotal</a></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

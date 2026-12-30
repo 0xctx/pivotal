@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+  <title>Starhop</title>
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#1d1040"/><stop offset="1" stop-color="#07061a"/></radialGradient>
+    <radialGradient id="pa" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#ffd6f0"/><stop offset=".35" stop-color="#ff3fa4"/><stop offset="1" stop-color="#8a0f57"/></radialGradient>
+    <radialGradient id="pb" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#d6fbff"/><stop offset=".35" stop-color="#22d3ee"/><stop offset="1" stop-color="#0b5f78"/></radialGradient>
+    <radialGradient id="pc" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#fbffd0"/><stop offset=".35" stop-color="#c6f02a"/><stop offset="1" stop-color="#4f6b05"/></radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <linearGradient id="trail" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee" stop-opacity="0"/><stop offset="1" stop-color="#e0fbff"/></linearGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#sky)"/>
+  <g fill="#fff" opacity=".7">
+    <circle cx="30" cy="40" r="1"/><circle cx="90" cy="120" r="1.4"/><circle cx="150" cy="30" r="1"/><circle cx="210" cy="200" r="1.2"/>
+    <circle cx="300" cy="60" r="1"/><circle cx="350" cy="230" r="1.4"/><circle cx="420" cy="100" r="1"/><circle cx="455" cy="30" r="1.3"/>
+    <circle cx="60" cy="230" r="1"/><circle cx="250" cy="20" r="1.2"/><circle cx="400" cy="170" r="1"/><circle cx="120" cy="190" r="1"/>
+  </g>
+  <g fill="none" stroke-width="2" stroke-dasharray="5 8">
+    <circle cx="120" cy="200" r="58" stroke="#22d3ee" opacity=".55"/>
+    <circle cx="330" cy="110" r="64" stroke="#ff3fa4" opacity=".6"/>
+    <circle cx="430" cy="235" r="44" stroke="#c6f02a" opacity=".45"/>
+  </g>
+  <g filter="url(#glow)">
+    <circle cx="120" cy="200" r="22" fill="url(#pb)"/>
+    <circle cx="330" cy="110" r="27" fill="url(#pa)"/>
+    <circle cx="430" cy="235" r="16" fill="url(#pc)"/>
+    <path d="M150 178 L262 120" stroke="url(#trail)" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="264" cy="119" r="7" fill="#fff"/>
+  </g>
+  <g fill="#e879f9" filter="url(#glow)">
+    <path d="M200 150 l4 9 l-4 9 l-4 -9z"/><path d="M228 128 l3 7 l-3 7 l-3 -7z"/><path d="M290 70 l4 9 l-4 9 l-4 -9z"/>
+  </g>
+  <text x="24" y="54" font-family="Trebuchet MS, sans-serif" font-size="44" font-weight="bold" fill="#ff3fa4" filter="url(#glow)">STARHOP</text>
+  <text x="26" y="80" font-family="Trebuchet MS, sans-serif" font-size="15" fill="#e0fbff">tap · leap · chain the combo</text>
+  <text x="456" y="40" text-anchor="end" font-family="Trebuchet MS, sans-serif" font-size="22" font-weight="bold" fill="#c6f02a">x4</text>
+</svg>

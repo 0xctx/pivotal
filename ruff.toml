@@ -1,0 +1,5 @@
+# The Python lint for engine, tools and tests: pyflakes, pycodestyle and bugbear rules.
+line-length = 130
+
+[lint]
+select = ["F", "E", "W", "B"]

@@ -1,0 +1,1 @@
+# Repos never listed in "Made with Pivotal", one owner/name per line (spam, or a repo whose owner asked to be left out).

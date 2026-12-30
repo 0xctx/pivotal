@@ -1,0 +1,27 @@
+/* The landing page and dashboard's own rules; the shared look is pivotal.css, copied in from site/ when published. */
+input { min-width: min(100%, 18rem); }
+#needs li { margin: .3rem 0; }
+.fix { font-size: .9em; margin: .1rem 0 .4rem 1rem; }
+.small { font-size: .9em; color: var(--muted); }
+.wall .runs { margin: 0; padding-left: 1.1rem; font-size: .85em; color: var(--muted); }
+.mark { font: 800 clamp(2.6rem, 11vw, 5.2rem)/1 var(--mono); letter-spacing: .06em; margin: 1.6rem 0 .6rem; text-shadow: none;
+  background: linear-gradient(90deg, var(--cyan), #a37bff, var(--magenta)); -webkit-background-clip: text;
+  background-clip: text; color: transparent; }
+.hero { font-size: 1.25rem; max-width: 40rem; }
+.steps { color: var(--muted); max-width: 40rem; }
+.cta { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1.2rem 0 2rem; }
+.button { padding: .6rem 1rem; border: 1px solid var(--cyan); background: var(--cyan); color: var(--bg); text-decoration: none; }
+.button.ghost { background: transparent; color: var(--cyan); }
+.more { list-style: none; padding: 0; display: grid; gap: .8rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.more a { font-family: var(--mono); }
+.more p { margin: .1rem 0 0; font-size: .9em; }
+.wall { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
+.wall > li { border: 1px solid var(--muted); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.wall img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #05060a; }
+.wall .body { padding: .8rem 1rem 1rem; display: flex; flex-direction: column; gap: .4rem; flex: 1; }
+.wall h3 { margin: 0; font-size: 1rem; }
+.wall p { margin: 0; font-size: .9em; }
+.state { font-size: .8em; padding: .1rem .5rem; border-radius: 999px; border: 1px solid currentColor; align-self: flex-start; }
+.state.healthy { color: #3dff9a; } .state.failing { color: #ff4d6d; } .state.needs-setup, .state.stalled { color: #ffb020; }
+.state.not-run-yet, .state.unreadable { color: var(--muted); }
+.links { margin-top: auto; font-size: .9em; }

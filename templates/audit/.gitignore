@@ -1,0 +1,4 @@
+# Foundry output and the report site: built by the jobs, never committed.
+out/
+cache/
+_site/
