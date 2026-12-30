@@ -1,0 +1,10 @@
+{
+ "doctor": {
+  "kind": "doctor",
+  "last_end": "2026-12-30T04:32:49Z",
+  "last_status": "ok"
+ },
+ "pins": {
+  "missing": []
+ }
+}
