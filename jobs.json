@@ -5,6 +5,17 @@
   "last_status": "ok"
  },
  "pins": {
-  "missing": []
+  "defer_since": null,
+  "defers": 0,
+  "every": "7d",
+  "kind": "script",
+  "last_end": "2026-12-30T13:10:05Z",
+  "last_start": "2026-12-30T13:09:40Z",
+  "last_status": "ok",
+  "missing": [],
+  "next_try": null,
+  "reason": "",
+  "run": "52756652933",
+  "waiting": {}
  }
 }

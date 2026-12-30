@@ -1,17 +1,39 @@
 {
  "jobs": {
   "pins": {
-   "every": null,
-   "kind": null,
-   "last_end": null,
-   "last_start": null,
-   "last_status": null,
+   "every": "7d",
+   "kind": "script",
+   "last_end": "2026-12-30T13:10:05Z",
+   "last_start": "2026-12-30T13:09:40Z",
+   "last_status": "ok",
    "next_try": null,
-   "reason": null,
-   "waiting": null
+   "reason": "",
+   "waiting": {}
   }
  },
- "runs": [],
+ "runs": [
+  {
+   "emitted": 0,
+   "end": "2026-12-30T13:09:47Z",
+   "gpu": null,
+   "issue": null,
+   "items_failed": 0,
+   "items_ok": 0,
+   "job": "pins",
+   "leg": "pins-1",
+   "merged": null,
+   "model": null,
+   "pr": null,
+   "reason": "",
+   "review": null,
+   "rounds": null,
+   "run": "52756652933",
+   "start": "2026-12-30T13:09:40Z",
+   "status": "ok",
+   "verdict": null,
+   "verify": null
+  }
+ ],
  "schema": 1,
- "updated": "2026-12-30T04:32:49Z"
+ "updated": "2026-12-30T13:10:05Z"
 }

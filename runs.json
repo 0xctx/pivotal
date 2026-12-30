@@ -1,1 +1,23 @@
-[]
+[
+{
+"leg": "pins-1",
+"job": "pins",
+"status": "ok",
+"start": "2026-12-30T13:09:40Z",
+"end": "2026-12-30T13:09:47Z",
+"issue": null,
+"pr": null,
+"merged": null,
+"model": null,
+"review": null,
+"rounds": null,
+"verify": null,
+"verdict": null,
+"emitted": 0,
+"run": "52756652933",
+"reason": "",
+"gpu": null,
+"items_ok": 0,
+"items_failed": 0
+}
+]
